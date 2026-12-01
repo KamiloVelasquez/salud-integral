@@ -1,0 +1,7 @@
+{
+  "initialization": "passed",
+  "accounts": 3,
+  "availability_days": 14,
+  "password_echo": false,
+  "backup_integrity": "ok"
+}

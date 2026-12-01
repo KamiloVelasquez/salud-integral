@@ -1,0 +1,16 @@
+digraph Navigation {
+graph [rankdir=LR,bgcolor="white",pad=0.3,nodesep=0.3,ranksep=0.6,fontname="DejaVu Sans",label="Figura 4. Mapa de navegación y casos de uso",labelloc=t,fontsize=18];
+node [shape=box,style="rounded,filled",fillcolor="#e9f2f5",fontname="DejaVu Sans",fontsize=12];edge [fontname="DejaVu Sans",fontsize=10];
+login [label="CU01 · Acceso"];
+r [label="Inicio recepción"];
+m [label="Inicio médico"];
+a [label="Inicio administradora"];
+patients [label="CU02 · Pacientes\nBuscar / crear / editar"];
+agenda [label="CU04–06 · Agenda\nAsignar / reprogramar / cancelar\nLlegada / inasistencia"];
+clinical [label="CU07–08 · Mi agenda y atención\nAntecedentes / borrador / cierre / adenda"];
+billing [label="CU09 · Cobros y pagos\nComprobante imprimible"];
+settings [label="CU03, CU11 · Administración\nUsuarios / médicos / tarifas / horarios"];
+reports [label="CU10 · Reportes"];
+audit [label="CU11 · Auditoría"];
+login->r;login->m;login->a;r->patients;r->agenda;r->billing;m->clinical;a->settings;a->reports;a->audit;a->billing [label="Solo anulación autorizada"];
+}

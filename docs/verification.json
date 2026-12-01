@@ -1,0 +1,29 @@
+{
+  "checks": [
+    "Creación y listado de paciente",
+    "Duplicidad preserva datos del formulario",
+    "Agenda, llegada y conflicto sin pérdida de formulario",
+    "Atención, borrador, cierre y adenda",
+    "Pago completo y comprobante",
+    "Administración, reportes y auditoría sin notas"
+  ],
+  "javascript_errors": [],
+  "screenshots": 17,
+  "load": {
+    "requests": 100,
+    "concurrency": 20,
+    "p95_seconds": 0.0478,
+    "max_seconds": 0.0578,
+    "dataset": "3 pacientes / 1 cita, atención, cobro y pago. Prueba local; no certificación de producción."
+  },
+  "restore": {
+    "integrity": "ok",
+    "counts": {
+      "appointments": 1,
+      "encounters": 1,
+      "charges": 1,
+      "payments": 1
+    }
+  },
+  "notes": "Aplicación compilada servida por Node. Docker y HTTPS externo no ejecutados."
+}

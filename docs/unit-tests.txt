@@ -1,0 +1,33 @@
+
+> salud-integral-react-node@1.0.0 test
+> node --test tests/*.test.js
+
+✔ E01: dos conexiones simultáneas confirman solo una cita (94.013046ms)
+✔ E02: documento duplicado rechazado por API (105.97928ms)
+✔ E03: recepción y administración no reciben notas clínicas (116.701319ms)
+✔ E04: cierre repetido es idempotente y no modifica nota (41.759414ms)
+✔ Cierre fallido revierte nota, estado y cobro (40.848775ms)
+✔ E05: segundo pago rechazado (41.587893ms)
+✔ Paciente no puede cruzar citas entre médicos (40.62719ms)
+✔ Fuera de horario y bloqueos se rechazan (38.957801ms)
+✔ Reprogramación preserva fecha original y autor (40.255472ms)
+✔ Cancelación libera turno y no permite iniciar atención (45.356602ms)
+✔ Solo médico asignado puede registrar atención (41.068945ms)
+✔ Tarifa capturada en borrador no cambia después (43.438365ms)
+✔ Permisos de rutas, hash de sesión y protección CSRF (68.35944ms)
+✔ Usuario desactivado pierde acceso (67.555737ms)
+✔ Anulación solo administradora; historial permanece (100.636215ms)
+✔ Adenda conserva autor sin copiar notas a auditoría (42.656323ms)
+✔ Recorrido completo por API y comprobante (103.522561ms)
+✔ CRUD administrativo, horarios y reportes sin notas (100.123927ms)
+✔ Intervalo ocupado no se puede bloquear o retirar (69.454ms)
+✔ Consulta de disponibilidad excluye turno reservado (68.467623ms)
+✔ React compilado se sirve al abrir una ruta profunda (6060.823717ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7447.614805

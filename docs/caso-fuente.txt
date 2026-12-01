@@ -1,0 +1,277 @@
+Caso de estudio para el diseño arquitectónico de un
+consultorio médico
+Guía de trabajo en parejas • Evidencia de aprendizaje • 13 de octubre de 2026
+Esta guía presenta una aplicación ficticia y la información necesaria para elaborar diagramas UML de
+despliegue, componentes y paquetes, además de prototipos de interfaz gráfica. Cada pareja deberá proponer y
+justificar su diseño. No se requiere programar el sistema.
+
+
+1 Contexto del consultorio
+El consultorio Salud Integral atiende medicina general y consultas de especialidad. Cuenta con cuatro médicos,
+dos personas de recepción y una administradora. En una jornada habitual recibe entre 40 y 60 pacientes.
+Actualmente utiliza hojas de cálculo para las citas, carpetas para los registros clínicos y comprobantes
+separados para los pagos.
+Se presentan citas superpuestas, registros duplicados, dificultades para localizar antecedentes y poca claridad
+sobre pagos pendientes. La dirección solicita una aplicación web que centralice estas operaciones y permita a
+cada usuario acceder únicamente a las funciones correspondientes a su rol.
+
+Objetivo del sistema
+Gestionar el recorrido del paciente desde su registro y asignación de cita hasta la atención y el registro del
+pago, manteniendo la trazabilidad de los cambios y la separación entre información clínica y administrativa.
+
+Alcance y supuestos
+Incluye inicio de sesión, pacientes, médicos y horarios, citas, historia de atención, cobros, reportes y auditoría.
+El paciente solicita citas por teléfono o presencialmente; recepción las registra. No tendrá cuenta ni portal
+propio en esta versión.
+Se excluyen telemedicina, inventario de medicamentos, aseguradoras, facturación electrónica, pagos en línea y
+conexión con laboratorios. Los comprobantes de pago son internos. El caso no pretende definir el
+cumplimiento normativo completo de un sistema clínico real.
+Todas las personas, cifras y situaciones descritas son ficticias. Si la pareja dispone del caso trabajado en la
+Unidad 1, deberá identificar y justificar cualquier diferencia antes de diseñar las vistas.
+
+
+
+
+Caso de estudio consultorio médico • 1
+2 Actores y permisos
+Actor                  Responsabilidades y límites
+
+Recepción              Registrar pacientes; gestionar citas y llegada; registrar pagos y consultar datos administrativos.
+                       Sin acceso al contenido clínico.
+
+Médico                 Consultar su agenda y antecedentes de pacientes asignados; registrar y cerrar atenciones. Sin
+                       gestión de usuarios ni edición de pagos.
+
+Administradora         Gestionar usuarios, médicos, horarios y tarifas; consultar reportes administrativos y eventos de
+                       auditoría. Sin acceso automático a notas clínicas.
+
+Paciente               Solicitar, reprogramar o cancelar citas mediante recepción; suministrar datos. Es actor del
+                       negocio, sin interacción directa con la aplicación.
+
+
+
+3 Requisitos funcionales
+RF01 Autenticar usuarios activos y mostrar un menú según su rol.
+RF02 Registrar y actualizar pacientes con tipo y número de documento, nombre, fecha de nacimiento, teléfono
+y correo opcional. Detectar documentos duplicados.
+RF03 Administrar médicos, especialidades, tarifas, horarios y bloqueos de disponibilidad.
+RF04 Consultar disponibilidad y crear, reprogramar o cancelar citas indicando paciente, médico, fecha, hora y
+motivo.
+RF05 Registrar llegada del paciente y permitir marcar inasistencia cuando corresponda.
+RF06 Consultar antecedentes y registrar una atención con motivo, antecedentes, hallazgos, valoración e
+indicaciones. Guardar borrador y cerrar la atención.
+RF07 Generar un cobro por atención, registrar pagos y emitir un comprobante interno con referencia única.
+RF08 Consultar reportes de citas por estado, atenciones por médico e ingresos por periodo.
+RF09 Registrar quién ejecuta operaciones relevantes, cuándo y sobre qué registro, sin copiar notas clínicas a la
+bitácora.
+
+
+
+
+Caso de estudio consultorio médico • 2
+4 Reglas de negocio y calidad
+Reglas obligatorias
+RN01 El documento del paciente debe ser único por combinación de tipo y número.
+RN02 Las citas duran 30 minutos. No se permiten cruces para un mismo médico ni para un mismo paciente
+entre citas activas. La comprobación debe mantenerse ante solicitudes simultáneas.
+RN03 Solo se asignan citas dentro del horario disponible del médico. Las reprogramaciones conservan el
+registro del horario anterior y su responsable.
+RN04 Estados de cita: programada, confirmada, en espera, en atención, atendida, cancelada y no asistió.
+Programada puede pasar a confirmada, en espera, cancelada o no asistió; confirmada, a en espera, cancelada o
+no asistió; en espera, a en atención o cancelada; en atención, a atendida al cerrar la atención.
+RN05 Solo el médico asignado registra la atención. Una cita cancelada o marcada como inasistencia no permite
+iniciar consulta.
+RN06 Una atención cerrada no se sobrescribe: las correcciones se realizan mediante una adenda con autor,
+fecha y vínculo al registro original.
+RN07 Se genera un único cobro por atención cerrada con la tarifa vigente registrada para esa atención. En este
+alcance solo se aceptan pagos completos; no hay abonos.
+RN08 Un cobro pagado no admite un segundo pago. Si se anula por error, se conserva la trazabilidad y solo la
+administradora puede autorizarlo.
+RN09 Los registros asociados a citas o atenciones no se eliminan físicamente desde la interfaz. Los usuarios y
+médicos pueden desactivarse.
+
+Requisitos no funcionales propuestos para el ejercicio
+RNF01 Seguridad: validar permisos en el servidor, proteger contraseñas mediante hash y usar comunicación
+cifrada. RNF02 Rendimiento: consultas comunes en menos de 3 segundos con 20 usuarios concurrentes en
+condiciones de prueba definidas por la pareja. RNF03 Recuperación: respaldo diario y restauración ensayada;
+pérdida máxima objetivo de 24 horas y recuperación objetivo de 4 horas. RNF04 Usabilidad: formularios con
+etiquetas, navegación por teclado y mensajes de error claros. RNF05 Trazabilidad: conservar autor y fecha de
+las operaciones críticas.
+Estas metas son supuestos académicos. La pareja debe explicar cómo su arquitectura contribuye a cumplirlas y
+cómo podría verificarlas.
+
+
+
+
+Caso de estudio consultorio médico • 3
+5 Casos de uso para diseñar
+Código     Caso de uso                          Actor principal      Resultado esperado
+
+CU01       Iniciar sesión                       Todos los usuarios   Sesión y menú autorizado
+
+CU02       Gestionar paciente                   Recepción            Paciente creado o actualizado
+
+CU03       Administrar disponibilidad           Administradora       Horarios y bloqueos guardados
+
+CU04       Asignar cita                         Recepción            Cita sin cruces
+
+CU05       Reprogramar o cancelar cita          Recepción            Agenda y estado actualizados
+
+CU06       Registrar llegada                    Recepción            Paciente en espera
+
+CU07       Consultar agenda y antecedentes      Médico               Información del paciente asignado
+
+CU08       Registrar y cerrar atención          Médico               Atención cerrada y cita atendida
+
+CU09       Registrar pago                       Recepción            Cobro pagado y comprobante
+
+CU10       Consultar reportes                   Administradora       Resultados por filtros
+
+CU11       Gestionar usuarios y auditoría       Administradora       Permisos actualizados o eventos consultados
+
+
+Flujo de referencia para CU04
+Precondiciones: recepción tiene una sesión activa; el paciente y el médico están registrados. Flujo: 1. Buscar
+paciente. 2. Seleccionar médico y fecha. 3. Consultar disponibilidad. 4. Elegir horario y registrar motivo. 5.
+Confirmar. 6. El sistema vuelve a validar disponibilidad y guarda la cita como programada. Postcondición: la cita
+aparece en la agenda y queda registrada su creación.
+Alternativas: si el paciente no existe, se registra mediante CU02; si otra persona ocupa el horario antes de
+confirmar, se informa el conflicto y se muestran nuevas opciones; si faltan datos obligatorios, se señalan los
+campos sin perder lo ingresado.
+
+Flujo de referencia para CU08
+Precondiciones: médico autenticado y cita en espera asignada a él. El médico inicia la consulta, revisa
+antecedentes, diligencia la atención y guarda un borrador. Al cerrar, el sistema valida los campos requeridos,
+conserva autor y fecha, marca la cita atendida y genera el cobro. Si falla el cierre, debe evitarse una atención
+cerrada sin su cobro o un cobro duplicado. La interfaz informa el resultado y permite recuperar el trabajo
+guardado.
+
+
+
+
+Caso de estudio consultorio médico • 4
+6 Vistas arquitectónicas solicitadas
+Diseñen las tres vistas con notación UML y nombres consistentes. UML 2.5.1 sirve como referencia para los
+elementos y relaciones empleados (Object Management Group, 2017). La tecnología y el estilo arquitectónico
+son decisiones de la pareja; deben justificarse a partir del caso.
+
+Diagrama de despliegue
+Representen dispositivos de recepción y médicos, entornos de ejecución, servidor de aplicación,
+almacenamiento de datos y destino de respaldos. Ubique los artefactos desplegados y rotule los caminos de
+comunicación con protocolos. Indiquen si la solución operará localmente o en la nube, qué conexiones
+requieren Internet y dónde se establecen los límites de acceso.
+Acompañen el diagrama con una explicación de la instalación, la protección del acceso a datos y el
+procedimiento previsto para respaldar y recuperar información. Diferencien nodos físicos o virtuales, entornos
+de ejecución y artefactos.
+
+Diagrama de componentes
+Identifiquen componentes con responsabilidades claras para interfaz, autenticación y autorización, pacientes,
+agenda, atención clínica, cobros, reportes, auditoría y persistencia. Pueden agruparlos si lo justifican. Muestren
+interfaces provistas y requeridas, o dependencias UML claramente identificadas, y expliquen cómo se
+coordinan CU04 y CU08.
+Una responsabilidad funcional no obliga a crear un microservicio. Eviten componentes sin función definida y
+expliquen qué componente controla la disponibilidad y la consistencia del cierre de atención y el cobro.
+
+Diagrama de paquetes
+Organicen el código en paquetes por capas, funcionalidades o una combinación coherente. Muestren
+contenido representativo y dependencias dirigidas. Expliquen la ubicación de reglas de negocio, acceso a datos,
+interfaces y elementos compartidos. Identifiquen y eviten dependencias circulares injustificadas.
+
+Coherencia entre vistas
+Entreguen una matriz con estas columnas: requisito o caso de uso, componente responsable, paquete,
+artefacto o nodo de despliegue y pantalla. Un componente puede abarcar varios paquetes, y varios
+componentes pueden ejecutarse dentro de un mismo artefacto. Las tres vistas deben describir la misma
+propuesta.
+Cada diagrama debe llevar número de figura, título, leyenda cuando sea necesaria y explicación de sus
+decisiones. Comprueben su legibilidad al tamaño de lectura del documento.
+
+
+
+
+Caso de estudio consultorio médico • 5
+7 Diseño de la interfaz gráfica
+Construyan un prototipo navegable o un conjunto de wireframes con mapa de navegación. Cubran CU01 a
+CU11; pueden reutilizar pantallas cuando las funciones y permisos sean claros. No se exige una pantalla
+independiente para cada caso de uso.
+
+Pantalla o grupo                    Contenido y comportamiento mínimo
+
+Acceso y menú                       Credenciales, error de autenticación y opciones visibles según el rol.
+
+Pacientes                           Búsqueda por documento, listado, formulario y alerta de duplicidad.
+
+Disponibilidad y agenda             Médico, fecha, horarios, bloqueos y estados de citas.
+
+Gestión de cita                     Paciente, médico, horario, motivo, confirmación, reprogramación y cancelación.
+
+Recepción del paciente              Agenda del día y acción para registrar llegada o inasistencia.
+
+Atención clínica                    Agenda del médico, antecedentes, formulario, borrador, cierre y adenda.
+
+Cobros y pagos                      Atención asociada, importe, estado, medio de pago y comprobante interno.
+
+Reportes                            Periodo, médico o estado según el reporte; resultados y estado sin datos.
+
+Usuarios y auditoría                Rol, activación o desactivación; filtros de eventos sin notas clínicas.
+
+
+Estados que deben mostrarse
+Incluyan ejemplos de carga, consulta sin resultados, validación de campos, operación exitosa, conflicto de
+horario y acceso denegado. Señalen qué ocurre al confirmar o cancelar una acción y cómo se conserva la
+información cuando existe un error.
+
+Situaciones para comprobar el diseño
+E01 Dos recepcionistas intentan asignar simultáneamente el mismo horario. Solo una cita debe confirmarse.
+E02 Se intenta registrar un paciente con documento existente. El sistema permite localizar el registro sin
+duplicarlo.
+E03 Recepción intenta abrir notas clínicas. El acceso se deniega también en el servidor.
+E04 El médico cierra la atención y se interrumpe la comunicación. Al recuperar la sesión no debe generarse un
+segundo cobro.
+E05 Se intenta pagar nuevamente un cobro pagado. El sistema muestra el estado y rechaza el duplicado.
+
+
+
+
+Caso de estudio consultorio médico • 6
+8 Organización y entrega
+La actividad se desarrolla en parejas. Soliciten al profesor las indicaciones para organizar los grupos. Se
+recomienda conservar la pareja de las evidencias de la Unidad 1. Antes de empezar, revisen la rúbrica oficial;
+los criterios de esta guía no la sustituyen.
+
+Estructura del documento del estudiante
+1. Identificación: nombres completos y matrícula de ambos integrantes, curso, evidencia de aprendizaje, fecha
+y tutor.
+2. Análisis: síntesis del problema, alcance, actores y supuestos o ajustes adoptados.
+3. Desarrollo: diagramas de despliegue, componentes y paquetes con explicación; prototipos GUI y mapa de
+navegación.
+4. Trazabilidad: matriz entre requisitos, casos de uso, componentes, paquetes, despliegue y pantallas.
+5. Conclusiones: aprendizajes, decisiones justificadas, limitaciones y mejoras posibles.
+6. Referencias: citas y lista de fuentes según APA, séptima edición. Anexos opcionales: archivos editables y
+enlace al prototipo.
+
+Preguntas para orientar las conclusiones
+¿Cómo evita el diseño la superposición de citas? ¿Cómo protege los datos clínicos frente a usuarios
+administrativos? ¿Qué diferencias muestran las tres vistas? ¿Cómo corresponde la navegación a los casos de
+uso? ¿Qué decisiones deberían revisarse si el consultorio abre una segunda sede?
+
+Verificación antes de entregar
+Comprueben que los tres diagramas tienen notación y relaciones claras, que las pantallas cubren todos los
+casos de uso y que los nombres coinciden entre vistas. Incluyan las fuentes utilizadas para sustentar decisiones;
+no basta con enumerar las herramientas. Revisen que figuras y textos sean legibles. Luego utilicen el botón
+Entrega de la plataforma para enviar el archivo al profesor.
+
+
+9 Referencias de apoyo
+Las referencias siguientes sustentan la notación y la presentación académica. El contexto del consultorio es una
+creación ficticia para este ejercicio. Para las citas y referencias consulten las orientaciones oficiales de APA
+(American Psychological Association, s. f.).
+American Psychological Association. (s. f.). Style and grammar guidelines. APA Style.
+       https://apastyle.apa.org/style-grammar-guidelines
+Object Management Group. (2017). Unified Modeling Language specification (Version 2.5.1).
+       https://www.omg.org/spec/UML/2.5.1
+
+
+
+
+Caso de estudio consultorio médico • 7
+

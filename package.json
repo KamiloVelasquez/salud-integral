@@ -1,0 +1,31 @@
+{
+  "name": "salud-integral-react-node",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "concurrently -k \"node --watch server/index.js\" \"vite --host 127.0.0.1\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "init": "node scripts/init.js",
+    "test": "node --test tests/*.test.js",
+    "backup": "node scripts/backup.js",
+    "verify:browser": "node scripts/browser-check.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.0.4",
+    "concurrently": "9.2.5",
+    "playwright": "1.56.0",
+    "prettier": "3.9.10",
+    "vite": "7.3.7"
+  }
+}

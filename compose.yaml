@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    environment:
+      DATABASE: /srv/data/salud.db
+      COOKIE_SECURE: "1"
+      TRUST_PROXY: "1"
+    volumes:
+      - clinic-data:/srv/data
+    restart: unless-stopped
+  web:
+    image: caddy:2.10.2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Defina DOMAIN con su dominio}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+volumes:
+  clinic-data:
+  caddy-data:
+  caddy-config:

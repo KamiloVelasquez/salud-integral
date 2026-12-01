@@ -1,0 +1,600 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Salud Integral · Evidencias</title><style>body{font:18px system-ui;max-width:1200px;margin:40px auto;padding:20px;color:#183347}img{max-width:100%;border:1px solid #ddd}section{margin:35px 0}a{color:#087d70}</style><h1>Salud Integral · Evidencias de diseño</h1><p>Diagramas ampliables y capturas de la aplicación. Para navegar el sistema ejecute los pasos del README.</p><section><h2>deployment</h2><svg width="647pt" height="735pt"
+ viewBox="0.00 0.00 647.20 735.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 713.48)">
+<title>Deployment</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-713.48 625.6,-713.48 625.6,21.6 -21.6,21.6"/>
+<text text-anchor="middle" x="302" y="-673.48" font-family="DejaVu Sans" font-size="18.00">Figura 1. Despliegue UML — propuesta de una instancia en nube</text>
+<g id="clust1" class="cluster">
+<title>cluster_vm</title>
+<path fill="white" stroke="#7c9eac" d="M95.5,-130C95.5,-130 508.5,-130 508.5,-130 514.5,-130 520.5,-136 520.5,-142 520.5,-142 520.5,-512.88 520.5,-512.88 520.5,-518.88 514.5,-524.88 508.5,-524.88 508.5,-524.88 95.5,-524.88 95.5,-524.88 89.5,-524.88 83.5,-518.88 83.5,-512.88 83.5,-512.88 83.5,-142 83.5,-142 83.5,-136 89.5,-130 95.5,-130"/>
+<text text-anchor="middle" x="302" y="-506.48" font-family="DejaVu Sans" font-size="18.00">«device» Servidor virtual Linux · una instancia</text>
+</g>
+<!-- clients -->
+<g id="node1" class="node">
+<title>clients</title>
+<polygon fill="#e9f2f5" stroke="black" points="415.5,-663.88 165.5,-663.88 161.5,-659.88 161.5,-576.88 411.5,-576.88 415.5,-580.88 415.5,-663.88"/>
+<polyline fill="none" stroke="black" points="411.5,-659.88 161.5,-659.88 "/>
+<polyline fill="none" stroke="black" points="411.5,-659.88 411.5,-576.88 "/>
+<polyline fill="none" stroke="black" points="411.5,-659.88 415.5,-663.88 "/>
+<text text-anchor="middle" x="288.5" y="-643.27" font-family="DejaVu Sans" font-size="12.00">«device» Equipos del consultorio</text>
+<text text-anchor="middle" x="288.5" y="-630.27" font-family="DejaVu Sans" font-size="12.00">Recepción · Médicos · Administradora</text>
+<text text-anchor="middle" x="288.5" y="-617.27" font-family="DejaVu Sans" font-size="12.00">«executionEnvironment» Navegador</text>
+<text text-anchor="middle" x="288.5" y="-604.27" font-family="DejaVu Sans" font-size="12.00">«artifact» React SPA</text>
+<text text-anchor="middle" x="288.5" y="-591.27" font-family="DejaVu Sans" font-size="12.00">HTML / CSS / JavaScript</text>
+</g>
+<!-- proxy -->
+<g id="node2" class="node">
+<title>proxy</title>
+<polygon fill="#e9f2f5" stroke="black" points="411.5,-488.88 169.5,-488.88 165.5,-484.88 165.5,-427.88 407.5,-427.88 411.5,-431.88 411.5,-488.88"/>
+<polyline fill="none" stroke="black" points="407.5,-484.88 165.5,-484.88 "/>
+<polyline fill="none" stroke="black" points="407.5,-484.88 407.5,-427.88 "/>
+<polyline fill="none" stroke="black" points="407.5,-484.88 411.5,-488.88 "/>
+<text text-anchor="middle" x="288.5" y="-468.27" font-family="DejaVu Sans" font-size="12.00">«executionEnvironment» Caddy</text>
+<text text-anchor="middle" x="288.5" y="-455.27" font-family="DejaVu Sans" font-size="12.00">«artifact» Caddyfile</text>
+<text text-anchor="middle" x="288.5" y="-442.27" font-family="DejaVu Sans" font-size="12.00">TLS y proxy inverso · puertos 80/443</text>
+</g>
+<!-- clients&#45;&gt;proxy -->
+<g id="edge3" class="edge">
+<title>clients&#45;&gt;proxy</title>
+<path fill="none" stroke="black" d="M288.5,-576.5C288.5,-548.91 288.5,-513.76 288.5,-489.2"/>
+<text text-anchor="middle" x="360.5" y="-546.88" font-family="DejaVu Sans" font-size="10.00">HTTPS 443 · requiere Internet</text>
+<text text-anchor="middle" x="360.5" y="-535.88" font-family="DejaVu Sans" font-size="10.00">Cookie de sesión y CSRF</text>
+</g>
+<!-- app -->
+<g id="node3" class="node">
+<title>app</title>
+<polygon fill="#e9f2f5" stroke="black" points="423,-361.88 158,-361.88 154,-357.88 154,-287.88 419,-287.88 423,-291.88 423,-361.88"/>
+<polyline fill="none" stroke="black" points="419,-357.88 154,-357.88 "/>
+<polyline fill="none" stroke="black" points="419,-357.88 419,-287.88 "/>
+<polyline fill="none" stroke="black" points="419,-357.88 423,-361.88 "/>
+<text text-anchor="middle" x="288.5" y="-341.27" font-family="DejaVu Sans" font-size="12.00">«executionEnvironment» Node.js 24 LTS</text>
+<text text-anchor="middle" x="288.5" y="-328.27" font-family="DejaVu Sans" font-size="12.00">API Express · proceso único</text>
+<text text-anchor="middle" x="288.5" y="-315.27" font-family="DejaVu Sans" font-size="12.00">«artifact» server/*.js + dist/</text>
+<text text-anchor="middle" x="288.5" y="-302.27" font-family="DejaVu Sans" font-size="12.00">Frontend compilado React</text>
+</g>
+<!-- proxy&#45;&gt;app -->
+<g id="edge1" class="edge">
+<title>proxy&#45;&gt;app</title>
+<path fill="none" stroke="black" d="M288.5,-427.86C288.5,-408.48 288.5,-382.98 288.5,-362.33"/>
+<text text-anchor="middle" x="335.5" y="-397.88" font-family="DejaVu Sans" font-size="10.00">HTTP :3000</text>
+<text text-anchor="middle" x="335.5" y="-386.88" font-family="DejaVu Sans" font-size="10.00">Red interna Docker</text>
+</g>
+<!-- store -->
+<g id="node4" class="node">
+<title>store</title>
+<path fill="#e9f2f5" stroke="black" d="M415.5,-214.2C415.5,-218.4 358.58,-221.81 288.5,-221.81 218.42,-221.81 161.5,-218.4 161.5,-214.2 161.5,-214.2 161.5,-145.68 161.5,-145.68 161.5,-141.47 218.42,-138.06 288.5,-138.06 358.58,-138.06 415.5,-141.47 415.5,-145.68 415.5,-145.68 415.5,-214.2 415.5,-214.2"/>
+<path fill="none" stroke="black" d="M415.5,-214.2C415.5,-210 358.58,-206.59 288.5,-206.59 218.42,-206.59 161.5,-210 161.5,-214.2"/>
+<text text-anchor="middle" x="288.5" y="-189.84" font-family="DejaVu Sans" font-size="12.00">«artifact» salud.db (SQLite WAL)</text>
+<text text-anchor="middle" x="288.5" y="-176.84" font-family="DejaVu Sans" font-size="12.00">Volumen persistente clinic&#45;data</text>
+<text text-anchor="middle" x="288.5" y="-163.84" font-family="DejaVu Sans" font-size="12.00">Solo proceso de aplicación / operador</text>
+</g>
+<!-- app&#45;&gt;store -->
+<g id="edge2" class="edge">
+<title>app&#45;&gt;store</title>
+<path fill="none" stroke="black" d="M288.5,-287.81C288.5,-267.79 288.5,-242.82 288.5,-222.05"/>
+<text text-anchor="middle" x="369.5" y="-257.88" font-family="DejaVu Sans" font-size="10.00">node:sqlite / sistema de archivos</text>
+<text text-anchor="middle" x="369.5" y="-246.88" font-family="DejaVu Sans" font-size="10.00">BEGIN IMMEDIATE</text>
+</g>
+<!-- backup -->
+<g id="node5" class="node">
+<title>backup</title>
+<polygon fill="#e9f2f5" stroke="black" points="421,-61 160,-61 156,-57 156,0 417,0 421,-4 421,-61"/>
+<polyline fill="none" stroke="black" points="417,-57 156,-57 "/>
+<polyline fill="none" stroke="black" points="417,-57 417,0 "/>
+<polyline fill="none" stroke="black" points="417,-57 421,-61 "/>
+<text text-anchor="middle" x="288.5" y="-40.4" font-family="DejaVu Sans" font-size="12.00">«device» Destino separado de respaldo</text>
+<text text-anchor="middle" x="288.5" y="-27.4" font-family="DejaVu Sans" font-size="12.00">Acceso exclusivo del operador</text>
+<text text-anchor="middle" x="288.5" y="-14.4" font-family="DejaVu Sans" font-size="12.00">Copia diaria cifrada + retención 7 días</text>
+</g>
+<!-- store&#45;&gt;backup -->
+<g id="edge4" class="edge">
+<title>store&#45;&gt;backup</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M288.5,-137.87C288.5,-117.02 288.5,-91.81 288.5,-71.16"/>
+<polygon fill="black" stroke="black" points="292,-71.13 288.5,-61.13 285,-71.13 292,-71.13"/>
+<text text-anchor="middle" x="381" y="-108" font-family="DejaVu Sans" font-size="10.00">«dependency» copia consistente</text>
+<text text-anchor="middle" x="381" y="-97" font-family="DejaVu Sans" font-size="10.00">SQLite backup + transferencia cifrada</text>
+<text text-anchor="middle" x="381" y="-86" font-family="DejaVu Sans" font-size="10.00">Procedimiento del operador</text>
+</g>
+</g>
+</svg>
+</section><section><h2>components</h2><svg width="1052pt" height="671pt"
+ viewBox="0.00 0.00 1052.29 671.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 649.6)">
+<title>Components</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-649.6 1030.69,-649.6 1030.69,21.6 -21.6,21.6"/>
+<text text-anchor="middle" x="504.55" y="-609.6" font-family="DejaVu Sans" font-size="18.00">Figura 2. Componentes UML — monolito modular</text>
+<!-- ui -->
+<g id="node1" class="node">
+<title>ui</title>
+<polygon fill="#e9f2f5" stroke="black" points="305,-600 79,-600 79,-596 75,-596 75,-592 79,-592 79,-560 75,-560 75,-556 79,-556 79,-552 305,-552 305,-600"/>
+<polyline fill="none" stroke="black" points="79,-596 83,-596 83,-592 79,-592 "/>
+<polyline fill="none" stroke="black" points="79,-560 83,-560 83,-556 79,-556 "/>
+<text text-anchor="middle" x="192" y="-579.4" font-family="DejaVu Sans" font-size="12.00">«component» Interfaz React SPA</text>
+<text text-anchor="middle" x="192" y="-566.4" font-family="DejaVu Sans" font-size="12.00">Formularios y navegación por rol</text>
+</g>
+<!-- auth -->
+<g id="node2" class="node">
+<title>auth</title>
+<polygon fill="#e9f2f5" stroke="black" points="291.5,-492 92.5,-492 92.5,-488 88.5,-488 88.5,-484 92.5,-484 92.5,-439 88.5,-439 88.5,-435 92.5,-435 92.5,-431 291.5,-431 291.5,-492"/>
+<polyline fill="none" stroke="black" points="92.5,-488 96.5,-488 96.5,-484 92.5,-484 "/>
+<polyline fill="none" stroke="black" points="92.5,-439 96.5,-439 96.5,-435 92.5,-435 "/>
+<text text-anchor="middle" x="192" y="-471.4" font-family="DejaVu Sans" font-size="12.00">«component» Seguridad</text>
+<text text-anchor="middle" x="192" y="-458.4" font-family="DejaVu Sans" font-size="12.00">Sesión opaca · CSRF · roles()</text>
+<text text-anchor="middle" x="192" y="-445.4" font-family="DejaVu Sans" font-size="12.00">Autenticación y autorización</text>
+</g>
+<!-- ui&#45;&gt;auth -->
+<g id="edge1" class="edge">
+<title>ui&#45;&gt;auth</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M192,-551.96C192,-537.7 192,-518.99 192,-502.37"/>
+<polygon fill="black" stroke="black" points="192,-492.35 196.5,-502.35 192,-497.35 192,-502.35 192,-502.35 192,-502.35 192,-497.35 187.5,-502.35 192,-492.35 192,-492.35"/>
+<text text-anchor="middle" x="245.5" y="-519.8" font-family="DejaVu Sans" font-size="9.00">«use» HTTPS / JSON API</text>
+</g>
+<!-- admin -->
+<g id="node3" class="node">
+<title>admin</title>
+<polygon fill="#e9f2f5" stroke="black" points="686,-380 452,-380 452,-376 448,-376 448,-372 452,-372 452,-340 448,-340 448,-336 452,-336 452,-332 686,-332 686,-380"/>
+<polyline fill="none" stroke="black" points="452,-376 456,-376 456,-372 452,-372 "/>
+<polyline fill="none" stroke="black" points="452,-340 456,-340 456,-336 452,-336 "/>
+<text text-anchor="middle" x="569" y="-359.4" font-family="DejaVu Sans" font-size="12.00">«component» Administración</text>
+<text text-anchor="middle" x="569" y="-346.4" font-family="DejaVu Sans" font-size="12.00">Usuarios · Médicos · Disponibilidad</text>
+</g>
+<!-- auth&#45;&gt;admin -->
+<g id="edge2" class="edge">
+<title>auth&#45;&gt;admin</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M291.51,-438.61C331.62,-429.29 378.2,-417.85 420,-406 444.06,-399.18 470.04,-390.95 493.46,-383.19"/>
+<polygon fill="black" stroke="black" points="502.98,-380.02 494.91,-387.45 498.24,-381.6 493.49,-383.18 493.49,-383.18 493.49,-383.18 498.24,-381.6 492.07,-378.91 502.98,-380.02 502.98,-380.02"/>
+</g>
+<!-- patients -->
+<g id="node4" class="node">
+<title>patients</title>
+<polygon fill="#e9f2f5" stroke="black" points="992.5,-380 729.5,-380 729.5,-376 725.5,-376 725.5,-372 729.5,-372 729.5,-340 725.5,-340 725.5,-336 729.5,-336 729.5,-332 992.5,-332 992.5,-380"/>
+<polyline fill="none" stroke="black" points="729.5,-376 733.5,-376 733.5,-372 729.5,-372 "/>
+<polyline fill="none" stroke="black" points="729.5,-340 733.5,-340 733.5,-336 729.5,-336 "/>
+<text text-anchor="middle" x="861" y="-359.4" font-family="DejaVu Sans" font-size="12.00">«component» Pacientes</text>
+<text text-anchor="middle" x="861" y="-346.4" font-family="DejaVu Sans" font-size="12.00">Identidad única y datos administrativos</text>
+</g>
+<!-- auth&#45;&gt;patients -->
+<g id="edge3" class="edge">
+<title>auth&#45;&gt;patients</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M291.79,-445.06C405.22,-427.51 591.22,-398.74 719.56,-378.88"/>
+<polygon fill="black" stroke="black" points="729.47,-377.35 720.28,-383.32 724.53,-378.11 719.59,-378.88 719.59,-378.88 719.59,-378.88 724.53,-378.11 718.9,-374.43 729.47,-377.35 729.47,-377.35"/>
+</g>
+<!-- agenda -->
+<g id="node5" class="node">
+<title>agenda</title>
+<polygon fill="#e9f2f5" stroke="black" points="653,-272 427,-272 427,-268 423,-268 423,-264 427,-264 427,-219 423,-219 423,-215 427,-215 427,-211 653,-211 653,-272"/>
+<polyline fill="none" stroke="black" points="427,-268 431,-268 431,-264 427,-264 "/>
+<polyline fill="none" stroke="black" points="427,-219 431,-219 431,-215 427,-215 "/>
+<text text-anchor="middle" x="540" y="-251.4" font-family="DejaVu Sans" font-size="12.00">«component» Agenda</text>
+<text text-anchor="middle" x="540" y="-238.4" font-family="DejaVu Sans" font-size="12.00">book · validateSlot · changeState</text>
+<text text-anchor="middle" x="540" y="-225.4" font-family="DejaVu Sans" font-size="12.00">Control de cruces (CU04)</text>
+</g>
+<!-- auth&#45;&gt;agenda -->
+<g id="edge4" class="edge">
+<title>auth&#45;&gt;agenda</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M234.56,-430.92C255.29,-416.12 280.35,-397.64 302,-380 326.63,-359.92 328.65,-349.77 355,-332 386.77,-310.58 424.45,-291.38 457.48,-276.3"/>
+<polygon fill="black" stroke="black" points="466.67,-272.16 459.4,-280.38 462.11,-274.22 457.55,-276.27 457.55,-276.27 457.55,-276.27 462.11,-274.22 455.7,-272.17 466.67,-272.16 466.67,-272.16"/>
+</g>
+<!-- clinical -->
+<g id="node6" class="node">
+<title>clinical</title>
+<polygon fill="#e9f2f5" stroke="black" points="987.5,-272 778.5,-272 778.5,-268 774.5,-268 774.5,-264 778.5,-264 778.5,-219 774.5,-219 774.5,-215 778.5,-215 778.5,-211 987.5,-211 987.5,-272"/>
+<polyline fill="none" stroke="black" points="778.5,-268 782.5,-268 782.5,-264 778.5,-264 "/>
+<polyline fill="none" stroke="black" points="778.5,-219 782.5,-219 782.5,-215 778.5,-215 "/>
+<text text-anchor="middle" x="883" y="-251.4" font-family="DejaVu Sans" font-size="12.00">«component» Atención clínica</text>
+<text text-anchor="middle" x="883" y="-238.4" font-family="DejaVu Sans" font-size="12.00">saveEncounter · addendum</text>
+<text text-anchor="middle" x="883" y="-225.4" font-family="DejaVu Sans" font-size="12.00">Cierre atómico (CU08)</text>
+</g>
+<!-- auth&#45;&gt;clinical -->
+<g id="edge5" class="edge">
+<title>auth&#45;&gt;clinical</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M248.3,-430.95C318.61,-394.11 430.98,-335.52 441,-332 548.86,-294.08 677.48,-270.3 768.09,-256.86"/>
+<polygon fill="black" stroke="black" points="778.11,-255.4 768.87,-261.3 773.17,-256.12 768.22,-256.85 768.22,-256.85 768.22,-256.85 773.17,-256.12 767.57,-252.39 778.11,-255.4 778.11,-255.4"/>
+</g>
+<!-- billing -->
+<g id="node7" class="node">
+<title>billing</title>
+<polygon fill="#e9f2f5" stroke="black" points="358.5,-265.5 147.5,-265.5 147.5,-261.5 143.5,-261.5 143.5,-257.5 147.5,-257.5 147.5,-225.5 143.5,-225.5 143.5,-221.5 147.5,-221.5 147.5,-217.5 358.5,-217.5 358.5,-265.5"/>
+<polyline fill="none" stroke="black" points="147.5,-261.5 151.5,-261.5 151.5,-257.5 147.5,-257.5 "/>
+<polyline fill="none" stroke="black" points="147.5,-225.5 151.5,-225.5 151.5,-221.5 147.5,-221.5 "/>
+<text text-anchor="middle" x="253" y="-244.9" font-family="DejaVu Sans" font-size="12.00">«component» Cobros</text>
+<text text-anchor="middle" x="253" y="-231.9" font-family="DejaVu Sans" font-size="12.00">pay · anulación · comprobante</text>
+</g>
+<!-- auth&#45;&gt;billing -->
+<g id="edge6" class="edge">
+<title>auth&#45;&gt;billing</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M291.67,-450.29C318.8,-442.41 345.29,-428.91 362,-406 395.43,-360.17 339.45,-304.9 296.1,-271.78"/>
+<polygon fill="black" stroke="black" points="287.9,-265.66 298.61,-268.04 291.91,-268.66 295.91,-271.65 295.91,-271.65 295.91,-271.65 291.91,-268.66 293.22,-275.25 287.9,-265.66 287.9,-265.66"/>
+</g>
+<!-- report -->
+<g id="node8" class="node">
+<title>report</title>
+<polygon fill="#e9f2f5" stroke="black" points="291.5,-380 34.5,-380 34.5,-376 30.5,-376 30.5,-372 34.5,-372 34.5,-340 30.5,-340 30.5,-336 34.5,-336 34.5,-332 291.5,-332 291.5,-380"/>
+<polyline fill="none" stroke="black" points="34.5,-376 38.5,-376 38.5,-372 34.5,-372 "/>
+<polyline fill="none" stroke="black" points="34.5,-340 38.5,-340 38.5,-336 34.5,-336 "/>
+<text text-anchor="middle" x="163" y="-359.4" font-family="DejaVu Sans" font-size="12.00">«component» Consulta administrativa</text>
+<text text-anchor="middle" x="163" y="-346.4" font-family="DejaVu Sans" font-size="12.00">Reportes y lectura de auditoría</text>
+</g>
+<!-- auth&#45;&gt;report -->
+<g id="edge7" class="edge">
+<title>auth&#45;&gt;report</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M183.69,-430.84C180.09,-417.99 175.86,-402.9 172.17,-389.72"/>
+<polygon fill="black" stroke="black" points="169.47,-380.09 176.5,-388.5 170.82,-384.9 172.17,-389.71 172.17,-389.71 172.17,-389.71 170.82,-384.9 167.83,-390.93 169.47,-380.09 169.47,-380.09"/>
+</g>
+<!-- persistence -->
+<g id="node10" class="node">
+<title>persistence</title>
+<polygon fill="#e9f2f5" stroke="black" points="529,-61 319,-61 319,-57 315,-57 315,-53 319,-53 319,-8 315,-8 315,-4 319,-4 319,0 529,0 529,-61"/>
+<polyline fill="none" stroke="black" points="319,-57 323,-57 323,-53 319,-53 "/>
+<polyline fill="none" stroke="black" points="319,-8 323,-8 323,-4 319,-4 "/>
+<text text-anchor="middle" x="424" y="-40.4" font-family="DejaVu Sans" font-size="12.00">«component» Persistencia</text>
+<text text-anchor="middle" x="424" y="-27.4" font-family="DejaVu Sans" font-size="12.00">tx · all/get/run · openDatabase</text>
+<text text-anchor="middle" x="424" y="-14.4" font-family="DejaVu Sans" font-size="12.00">SQLite y restricciones</text>
+</g>
+<!-- auth&#45;&gt;persistence -->
+<g id="edge24" class="edge">
+<title>auth&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M92.34,-444.03C45.59,-430.02 0,-404.24 0,-357 0,-357 0,-357 0,-135 0,-71.23 183.29,-46.57 308.85,-37.17"/>
+<polygon fill="black" stroke="black" points="318.92,-36.43 309.27,-41.65 313.93,-36.8 308.94,-37.16 308.94,-37.16 308.94,-37.16 313.93,-36.8 308.62,-32.67 318.92,-36.43 318.92,-36.43"/>
+</g>
+<!-- admin&#45;&gt;agenda -->
+<!-- audit -->
+<g id="node9" class="node">
+<title>audit</title>
+<polygon fill="#e9f2f5" stroke="black" points="775.5,-160 536.5,-160 536.5,-156 532.5,-156 532.5,-152 536.5,-152 536.5,-120 532.5,-120 532.5,-116 536.5,-116 536.5,-112 775.5,-112 775.5,-160"/>
+<polyline fill="none" stroke="black" points="536.5,-156 540.5,-156 540.5,-152 536.5,-152 "/>
+<polyline fill="none" stroke="black" points="536.5,-120 540.5,-120 540.5,-116 536.5,-116 "/>
+<text text-anchor="middle" x="656" y="-139.4" font-family="DejaVu Sans" font-size="12.00">«component» Registro de auditoría</text>
+<text text-anchor="middle" x="656" y="-126.4" font-family="DejaVu Sans" font-size="12.00">log: autor, acción, entidad, fecha</text>
+</g>
+<!-- admin&#45;&gt;audit -->
+<g id="edge12" class="edge">
+<title>admin&#45;&gt;audit</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M608.78,-331.96C629.4,-317.62 652.59,-297.13 664,-272 678.7,-239.63 673.21,-198.33 666.28,-169.98"/>
+<polygon fill="black" stroke="black" points="663.69,-160.17 670.59,-168.69 664.96,-165 666.24,-169.84 666.24,-169.84 666.24,-169.84 664.96,-165 661.89,-170.98 663.69,-160.17 663.69,-160.17"/>
+</g>
+<!-- admin&#45;&gt;persistence -->
+<g id="edge23" class="edge">
+<title>admin&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M491.45,-331.97C462.53,-319.2 432.69,-300.05 416,-272 378.92,-209.7 395.79,-121.34 410.5,-70.89"/>
+<polygon fill="black" stroke="black" points="413.5,-61.02 414.9,-71.9 412.05,-65.81 410.59,-70.59 410.59,-70.59 410.59,-70.59 412.05,-65.81 406.29,-69.29 413.5,-61.02 413.5,-61.02"/>
+</g>
+<!-- patients&#45;&gt;clinical -->
+<!-- patients&#45;&gt;audit -->
+<g id="edge13" class="edge">
+<title>patients&#45;&gt;audit</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M832.74,-331.7C813.77,-315.61 788.58,-293.34 768,-272 735.62,-238.43 701.9,-196.71 680.03,-168.6"/>
+<polygon fill="black" stroke="black" points="673.63,-160.34 683.31,-165.5 676.69,-164.3 679.75,-168.25 679.75,-168.25 679.75,-168.25 676.69,-164.3 676.2,-171.01 673.63,-160.34 673.63,-160.34"/>
+</g>
+<!-- patients&#45;&gt;persistence -->
+<g id="edge22" class="edge">
+<title>patients&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M927.52,-331.98C954.74,-318.89 983.45,-299.5 999,-272 1012.35,-248.4 1012.54,-234.49 999,-211 955.14,-134.92 907.53,-149.24 828,-112 736.35,-69.09 622.59,-49.02 539.16,-39.65"/>
+<polygon fill="black" stroke="black" points="529.14,-38.56 539.57,-35.17 534.11,-39.1 539.08,-39.64 539.08,-39.64 539.08,-39.64 534.11,-39.1 538.6,-44.12 529.14,-38.56 529.14,-38.56"/>
+</g>
+<!-- agenda&#45;&gt;audit -->
+<g id="edge9" class="edge">
+<title>agenda&#45;&gt;audit</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M573.24,-210.84C588.63,-197.11 606.89,-180.82 622.34,-167.04"/>
+<polygon fill="black" stroke="black" points="630.13,-160.09 625.66,-170.1 626.4,-163.41 622.66,-166.74 622.66,-166.74 622.66,-166.74 626.4,-163.41 619.67,-163.39 630.13,-160.09 630.13,-160.09"/>
+</g>
+<!-- agenda&#45;&gt;persistence -->
+<g id="edge19" class="edge">
+<title>agenda&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M523.63,-211C503.13,-174.07 467.98,-110.74 445.38,-70.02"/>
+<polygon fill="black" stroke="black" points="440.48,-61.19 449.27,-67.75 442.9,-65.56 445.33,-69.93 445.33,-69.93 445.33,-69.93 442.9,-65.56 441.4,-72.12 440.48,-61.19 440.48,-61.19"/>
+</g>
+<!-- clinical&#45;&gt;billing -->
+<g id="edge8" class="edge">
+<title>clinical&#45;&gt;billing</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M826.74,-272.14C805.39,-282.15 780.44,-291.98 756.5,-297 682.25,-312.57 491.12,-282.65 416,-272 400.8,-269.84 384.86,-267.26 369.15,-264.53"/>
+<polygon fill="black" stroke="black" points="358.87,-262.71 369.5,-260.02 363.79,-263.58 368.72,-264.45 368.72,-264.45 368.72,-264.45 363.79,-263.58 367.93,-268.88 358.87,-262.71 358.87,-262.71"/>
+<text text-anchor="middle" x="715" y="-299.8" font-family="DejaVu Sans" font-size="9.00">«use» cobro único</text>
+</g>
+<!-- clinical&#45;&gt;audit -->
+<g id="edge10" class="edge">
+<title>clinical&#45;&gt;audit</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M818.25,-210.98C786.05,-196.3 747.38,-178.67 715.87,-164.3"/>
+<polygon fill="black" stroke="black" points="706.77,-160.15 717.73,-160.2 711.31,-162.22 715.86,-164.3 715.86,-164.3 715.86,-164.3 711.31,-162.22 714,-168.39 706.77,-160.15 706.77,-160.15"/>
+</g>
+<!-- clinical&#45;&gt;persistence -->
+<g id="edge20" class="edge">
+<title>clinical&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M868.85,-210.88C853.09,-181.16 824.77,-136.41 787,-112 713.06,-64.22 614.88,-44.5 539.27,-36.51"/>
+<polygon fill="black" stroke="black" points="529.23,-35.5 539.63,-32.02 534.21,-36 539.18,-36.5 539.18,-36.5 539.18,-36.5 534.21,-36 538.73,-40.97 529.23,-35.5 529.23,-35.5"/>
+</g>
+<!-- billing&#45;&gt;audit -->
+<g id="edge11" class="edge">
+<title>billing&#45;&gt;audit</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M342.69,-217.47C406,-201.2 490.87,-179.41 556.31,-162.6"/>
+<polygon fill="black" stroke="black" points="566.23,-160.06 557.66,-166.9 561.38,-161.3 556.54,-162.54 556.54,-162.54 556.54,-162.54 561.38,-161.3 555.42,-158.19 566.23,-160.06 566.23,-160.06"/>
+</g>
+<!-- billing&#45;&gt;persistence -->
+<g id="edge21" class="edge">
+<title>billing&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M270.78,-217.44C294.39,-186.99 337.59,-131.87 376,-86 380.68,-80.42 385.68,-74.58 390.64,-68.89"/>
+<polygon fill="black" stroke="black" points="397.32,-61.25 394.12,-71.74 394.03,-65.01 390.74,-68.78 390.74,-68.78 390.74,-68.78 394.03,-65.01 387.35,-65.81 397.32,-61.25 397.32,-61.25"/>
+</g>
+<!-- report&#45;&gt;billing -->
+<!-- report&#45;&gt;persistence -->
+<g id="edge17" class="edge">
+<title>report&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M149.72,-331.8C134.6,-302.01 114.58,-249.59 136,-211 175.65,-139.56 256.86,-92.85 322.96,-65.03"/>
+<polygon fill="black" stroke="black" points="332.6,-61.07 325.07,-69.03 327.98,-62.97 323.35,-64.87 323.35,-64.87 323.35,-64.87 327.98,-62.97 321.64,-60.71 332.6,-61.07 332.6,-61.07"/>
+</g>
+<!-- audit&#45;&gt;persistence -->
+<g id="edge18" class="edge">
+<title>audit&#45;&gt;persistence</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M604.22,-111.9C573.46,-98.18 533.9,-80.53 499.69,-65.26"/>
+<polygon fill="black" stroke="black" points="490.19,-61.03 501.15,-60.99 494.75,-63.07 499.32,-65.1 499.32,-65.1 499.32,-65.1 494.75,-63.07 497.49,-69.21 490.19,-61.03 490.19,-61.03"/>
+</g>
+</g>
+</svg>
+</section><section><h2>packages</h2><svg width="625pt" height="631pt"
+ viewBox="0.00 0.00 625.10 631.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 609.6)">
+<title>Packages</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-609.6 603.5,-609.6 603.5,21.6 -21.6,21.6"/>
+<text text-anchor="middle" x="290.95" y="-569.6" font-family="DejaVu Sans" font-size="18.00">Figura 3. Paquetes UML — React y Node.js</text>
+<!-- client -->
+<g id="node1" class="node">
+<title>client</title>
+<polygon fill="#e9f2f5" stroke="black" points="247.4,-560 244.4,-564 223.4,-564 220.4,-560 44.4,-560 44.4,-499 247.4,-499 247.4,-560"/>
+<text text-anchor="middle" x="145.9" y="-539.4" font-family="DejaVu Sans" font-size="12.00">«package» client/src</text>
+<text text-anchor="middle" x="145.9" y="-526.4" font-family="DejaVu Sans" font-size="12.00">main.jsx · api.js · style.css</text>
+<text text-anchor="middle" x="145.9" y="-513.4" font-family="DejaVu Sans" font-size="12.00">Pantallas y navegación React</text>
+</g>
+<!-- web -->
+<g id="node3" class="node">
+<title>web</title>
+<polygon fill="#e9f2f5" stroke="black" points="248.9,-438 245.9,-442 224.9,-442 221.9,-438 42.9,-438 42.9,-377 248.9,-377 248.9,-438"/>
+<text text-anchor="middle" x="145.9" y="-417.4" font-family="DejaVu Sans" font-size="12.00">«package» server (API)</text>
+<text text-anchor="middle" x="145.9" y="-404.4" font-family="DejaVu Sans" font-size="12.00">app.js · rutas Express</text>
+<text text-anchor="middle" x="145.9" y="-391.4" font-family="DejaVu Sans" font-size="12.00">Coordinación de casos de uso</text>
+</g>
+<!-- client&#45;&gt;web -->
+<g id="edge1" class="edge">
+<title>client&#45;&gt;web</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M145.9,-498.84C145.9,-483.69 145.9,-465.05 145.9,-448.64"/>
+<polygon fill="black" stroke="black" points="145.9,-438.24 150.4,-448.24 145.9,-443.24 145.9,-448.24 145.9,-448.24 145.9,-448.24 145.9,-443.24 141.4,-448.24 145.9,-438.24 145.9,-438.24"/>
+<text text-anchor="middle" x="191.4" y="-466" font-family="DejaVu Sans" font-size="10.00">«use» HTTP / JSON</text>
+</g>
+<!-- entry -->
+<g id="node2" class="node">
+<title>entry</title>
+<polygon fill="#e9f2f5" stroke="black" points="505.9,-560 502.9,-564 481.9,-564 478.9,-560 309.9,-560 309.9,-499 505.9,-499 505.9,-560"/>
+<text text-anchor="middle" x="407.9" y="-539.4" font-family="DejaVu Sans" font-size="12.00">«package» Entrada / scripts</text>
+<text text-anchor="middle" x="407.9" y="-526.4" font-family="DejaVu Sans" font-size="12.00">server/index.js</text>
+<text text-anchor="middle" x="407.9" y="-513.4" font-family="DejaVu Sans" font-size="12.00">scripts/init.js · backup.js</text>
+</g>
+<!-- entry&#45;&gt;web -->
+<g id="edge2" class="edge">
+<title>entry&#45;&gt;web</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M343.48,-498.99C306.02,-481.84 258.68,-460.16 219.73,-442.32"/>
+<polygon fill="black" stroke="black" points="210.54,-438.1 221.5,-438.18 215.08,-440.19 219.63,-442.27 219.63,-442.27 219.63,-442.27 215.08,-440.19 217.75,-446.36 210.54,-438.1 210.54,-438.1"/>
+<text text-anchor="middle" x="332.4" y="-466" font-family="DejaVu Sans" font-size="10.00">«import» createApp</text>
+</g>
+<!-- data -->
+<g id="node6" class="node">
+<title>data</title>
+<polygon fill="#e9f2f5" stroke="black" points="371.4,-61 368.4,-65 347.4,-65 344.4,-61 188.4,-61 188.4,0 371.4,0 371.4,-61"/>
+<text text-anchor="middle" x="279.9" y="-40.4" font-family="DejaVu Sans" font-size="12.00">«package» Persistencia</text>
+<text text-anchor="middle" x="279.9" y="-27.4" font-family="DejaVu Sans" font-size="12.00">server/db.js</text>
+<text text-anchor="middle" x="279.9" y="-14.4" font-family="DejaVu Sans" font-size="12.00">Esquema · node:sqlite · tx</text>
+</g>
+<!-- entry&#45;&gt;data -->
+<g id="edge9" class="edge">
+<title>entry&#45;&gt;data</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M459.18,-498.86C488.26,-477.86 518.9,-446.67 518.9,-408.5 518.9,-408.5 518.9,-408.5 518.9,-162.5 518.9,-95.89 446.63,-62.92 381.57,-46.74"/>
+<polygon fill="black" stroke="black" points="371.62,-44.38 382.39,-42.31 376.49,-45.54 381.35,-46.69 381.35,-46.69 381.35,-46.69 376.49,-45.54 380.31,-51.07 371.62,-44.38 371.62,-44.38"/>
+<text text-anchor="middle" x="550.4" y="-283" font-family="DejaVu Sans" font-size="10.00">«import» CLI</text>
+</g>
+<!-- security -->
+<g id="node4" class="node">
+<title>security</title>
+<polygon fill="#e9f2f5" stroke="black" points="446.4,-316 443.4,-320 422.4,-320 419.4,-316 235.4,-316 235.4,-255 446.4,-255 446.4,-316"/>
+<text text-anchor="middle" x="340.9" y="-295.4" font-family="DejaVu Sans" font-size="12.00">«package» Seguridad</text>
+<text text-anchor="middle" x="340.9" y="-282.4" font-family="DejaVu Sans" font-size="12.00">server/security.js</text>
+<text text-anchor="middle" x="340.9" y="-269.4" font-family="DejaVu Sans" font-size="12.00">Sesiones · scrypt · roles · CSRF</text>
+</g>
+<!-- web&#45;&gt;security -->
+<g id="edge3" class="edge">
+<title>web&#45;&gt;security</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M194.11,-376.84C221.4,-360.04 255.68,-338.95 284.25,-321.36"/>
+<polygon fill="black" stroke="black" points="292.92,-316.03 286.76,-325.1 288.66,-318.65 284.4,-321.27 284.4,-321.27 284.4,-321.27 288.66,-318.65 282.04,-317.44 292.92,-316.03 292.92,-316.03"/>
+<text text-anchor="middle" x="308.9" y="-344" font-family="DejaVu Sans" font-size="10.00">«import» security / roles</text>
+</g>
+<!-- domain -->
+<g id="node5" class="node">
+<title>domain</title>
+<polygon fill="#e9f2f5" stroke="black" points="268.9,-194 265.9,-198 244.9,-198 241.9,-194 50.9,-194 50.9,-133 268.9,-133 268.9,-194"/>
+<text text-anchor="middle" x="159.9" y="-173.4" font-family="DejaVu Sans" font-size="12.00">«package» Dominio</text>
+<text text-anchor="middle" x="159.9" y="-160.4" font-family="DejaVu Sans" font-size="12.00">server/domain.js</text>
+<text text-anchor="middle" x="159.9" y="-147.4" font-family="DejaVu Sans" font-size="12.00">Agenda · atención · cobros · log</text>
+</g>
+<!-- web&#45;&gt;domain -->
+<g id="edge4" class="edge">
+<title>web&#45;&gt;domain</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M142.14,-376.8C138.86,-346.19 135.3,-297.13 139.9,-255 141.74,-238.2 145.43,-219.96 149.15,-204.28"/>
+<polygon fill="black" stroke="black" points="151.58,-194.39 153.57,-205.18 150.39,-199.25 149.19,-204.11 149.19,-204.11 149.19,-204.11 150.39,-199.25 144.82,-203.03 151.58,-194.39 151.58,-194.39"/>
+<text text-anchor="middle" x="178.9" y="-283" font-family="DejaVu Sans" font-size="10.00">«import» reglas</text>
+</g>
+<!-- web&#45;&gt;data -->
+<g id="edge5" class="edge">
+<title>web&#45;&gt;data</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M114.8,-376.83C83.15,-344.28 36.1,-288.81 16.9,-230 7.13,-200.07 -22.59,-201.28 32.9,-133 68.89,-88.72 127.36,-63.56 178.38,-49.36"/>
+<polygon fill="black" stroke="black" points="188.14,-46.75 179.64,-53.68 183.31,-48.05 178.48,-49.34 178.48,-49.34 178.48,-49.34 183.31,-48.05 177.32,-44.99 188.14,-46.75 188.14,-46.75"/>
+<text text-anchor="middle" x="75.9" y="-222" font-family="DejaVu Sans" font-size="10.00">«import» openDatabase</text>
+</g>
+<!-- security&#45;&gt;domain -->
+<g id="edge6" class="edge">
+<title>security&#45;&gt;domain</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M279.1,-255C264.88,-247.43 250.08,-238.9 236.9,-230 224.14,-221.38 211.08,-210.98 199.42,-201.02"/>
+<polygon fill="black" stroke="black" points="191.6,-194.23 202.1,-197.39 195.38,-197.51 199.15,-200.79 199.15,-200.79 199.15,-200.79 195.38,-197.51 196.2,-204.18 191.6,-194.23 191.6,-194.23"/>
+<text text-anchor="middle" x="274.9" y="-222" font-family="DejaVu Sans" font-size="10.00">«import» check</text>
+</g>
+<!-- security&#45;&gt;data -->
+<g id="edge8" class="edge">
+<title>security&#45;&gt;data</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M341.91,-254.85C342.28,-215.1 339.47,-142.94 317.9,-86 315.81,-80.47 313.03,-74.97 309.93,-69.71"/>
+<polygon fill="black" stroke="black" points="304.45,-61.12 313.62,-67.14 307.14,-65.34 309.83,-69.56 309.83,-69.56 309.83,-69.56 307.14,-65.34 306.03,-71.98 304.45,-61.12 304.45,-61.12"/>
+<text text-anchor="middle" x="386.9" y="-161" font-family="DejaVu Sans" font-size="10.00">«use» db inyectado</text>
+</g>
+<!-- domain&#45;&gt;data -->
+<g id="edge7" class="edge">
+<title>domain&#45;&gt;data</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M179.61,-132.99C190,-118.27 203.37,-100.56 216.9,-86 222.64,-79.83 229.02,-73.65 235.46,-67.78"/>
+<polygon fill="black" stroke="black" points="243.02,-61.06 238.54,-71.07 239.28,-64.38 235.55,-67.71 235.55,-67.71 235.55,-67.71 239.28,-64.38 232.55,-64.35 243.02,-61.06 243.02,-61.06"/>
+<text text-anchor="middle" x="264.9" y="-100" font-family="DejaVu Sans" font-size="10.00">«use» db inyectado</text>
+<text text-anchor="middle" x="264.9" y="-89" font-family="DejaVu Sans" font-size="10.00">No importa módulo</text>
+</g>
+</g>
+</svg>
+</section><section><h2>navigation</h2><svg width="769pt" height="467pt"
+ viewBox="0.00 0.00 769.20 467.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 445.6)">
+<title>Navigation</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-445.6 747.6,-445.6 747.6,21.6 -21.6,21.6"/>
+<text text-anchor="middle" x="363" y="-405.6" font-family="DejaVu Sans" font-size="18.00">Figura 4. Mapa de navegación y casos de uso</text>
+<!-- login -->
+<g id="node1" class="node">
+<title>login</title>
+<path fill="#e9f2f5" stroke="black" d="M91,-181C91,-181 12,-181 12,-181 6,-181 0,-175 0,-169 0,-169 0,-157 0,-157 0,-151 6,-145 12,-145 12,-145 91,-145 91,-145 97,-145 103,-151 103,-157 103,-157 103,-169 103,-169 103,-175 97,-181 91,-181"/>
+<text text-anchor="middle" x="51.5" y="-159.9" font-family="DejaVu Sans" font-size="12.00">CU01 · Acceso</text>
+</g>
+<!-- r -->
+<g id="node2" class="node">
+<title>r</title>
+<path fill="#e9f2f5" stroke="black" d="M262.5,-313C262.5,-313 176.5,-313 176.5,-313 170.5,-313 164.5,-307 164.5,-301 164.5,-301 164.5,-289 164.5,-289 164.5,-283 170.5,-277 176.5,-277 176.5,-277 262.5,-277 262.5,-277 268.5,-277 274.5,-283 274.5,-289 274.5,-289 274.5,-301 274.5,-301 274.5,-307 268.5,-313 262.5,-313"/>
+<text text-anchor="middle" x="219.5" y="-291.9" font-family="DejaVu Sans" font-size="12.00">Inicio recepción</text>
+</g>
+<!-- login&#45;&gt;r -->
+<g id="edge1" class="edge">
+<title>login&#45;&gt;r</title>
+<path fill="none" stroke="black" d="M75.23,-181.08C104.46,-204.32 155.31,-244.75 187.9,-270.67"/>
+<polygon fill="black" stroke="black" points="185.77,-273.45 195.78,-276.93 190.13,-267.97 185.77,-273.45"/>
+</g>
+<!-- m -->
+<g id="node3" class="node">
+<title>m</title>
+<path fill="#e9f2f5" stroke="black" d="M255.5,-94C255.5,-94 183.5,-94 183.5,-94 177.5,-94 171.5,-88 171.5,-82 171.5,-82 171.5,-70 171.5,-70 171.5,-64 177.5,-58 183.5,-58 183.5,-58 255.5,-58 255.5,-58 261.5,-58 267.5,-64 267.5,-70 267.5,-70 267.5,-82 267.5,-82 267.5,-88 261.5,-94 255.5,-94"/>
+<text text-anchor="middle" x="219.5" y="-72.9" font-family="DejaVu Sans" font-size="12.00">Inicio médico</text>
+</g>
+<!-- login&#45;&gt;m -->
+<g id="edge2" class="edge">
+<title>login&#45;&gt;m</title>
+<path fill="none" stroke="black" d="M86.9,-144.97C112.49,-131.56 147.61,-113.15 175.13,-98.73"/>
+<polygon fill="black" stroke="black" points="176.92,-101.75 184.15,-94 173.67,-95.55 176.92,-101.75"/>
+</g>
+<!-- a -->
+<g id="node4" class="node">
+<title>a</title>
+<path fill="#e9f2f5" stroke="black" d="M279,-181C279,-181 160,-181 160,-181 154,-181 148,-175 148,-169 148,-169 148,-157 148,-157 148,-151 154,-145 160,-145 160,-145 279,-145 279,-145 285,-145 291,-151 291,-157 291,-157 291,-169 291,-169 291,-175 285,-181 279,-181"/>
+<text text-anchor="middle" x="219.5" y="-159.9" font-family="DejaVu Sans" font-size="12.00">Inicio administradora</text>
+</g>
+<!-- login&#45;&gt;a -->
+<g id="edge3" class="edge">
+<title>login&#45;&gt;a</title>
+<path fill="none" stroke="black" d="M103.21,-163C114.12,-163 125.92,-163 137.66,-163"/>
+<polygon fill="black" stroke="black" points="137.94,-166.5 147.94,-163 137.94,-159.5 137.94,-166.5"/>
+</g>
+<!-- patients -->
+<g id="node5" class="node">
+<title>patients</title>
+<path fill="#e9f2f5" stroke="black" d="M655.5,-396C655.5,-396 532.5,-396 532.5,-396 526.5,-396 520.5,-390 520.5,-384 520.5,-384 520.5,-372 520.5,-372 520.5,-366 526.5,-360 532.5,-360 532.5,-360 655.5,-360 655.5,-360 661.5,-360 667.5,-366 667.5,-372 667.5,-372 667.5,-384 667.5,-384 667.5,-390 661.5,-396 655.5,-396"/>
+<text text-anchor="middle" x="594" y="-381.4" font-family="DejaVu Sans" font-size="12.00">CU02 · Pacientes</text>
+<text text-anchor="middle" x="594" y="-368.4" font-family="DejaVu Sans" font-size="12.00">Buscar / crear / editar</text>
+</g>
+<!-- r&#45;&gt;patients -->
+<g id="edge4" class="edge">
+<title>r&#45;&gt;patients</title>
+<path fill="none" stroke="black" d="M274.69,-309.51C287.24,-312.74 300.56,-316.08 313,-319 379.15,-334.54 454.55,-350.32 510.43,-361.64"/>
+<polygon fill="black" stroke="black" points="509.78,-365.08 520.28,-363.64 511.17,-358.22 509.78,-365.08"/>
+</g>
+<!-- agenda -->
+<g id="node6" class="node">
+<title>agenda</title>
+<path fill="#e9f2f5" stroke="black" d="M688,-337.5C688,-337.5 500,-337.5 500,-337.5 494,-337.5 488,-331.5 488,-325.5 488,-325.5 488,-302.5 488,-302.5 488,-296.5 494,-290.5 500,-290.5 500,-290.5 688,-290.5 688,-290.5 694,-290.5 700,-296.5 700,-302.5 700,-302.5 700,-325.5 700,-325.5 700,-331.5 694,-337.5 688,-337.5"/>
+<text text-anchor="middle" x="594" y="-323.9" font-family="DejaVu Sans" font-size="12.00">CU04–06 · Agenda</text>
+<text text-anchor="middle" x="594" y="-310.9" font-family="DejaVu Sans" font-size="12.00">Asignar / reprogramar / cancelar</text>
+<text text-anchor="middle" x="594" y="-297.9" font-family="DejaVu Sans" font-size="12.00">Llegada / inasistencia</text>
+</g>
+<!-- r&#45;&gt;agenda -->
+<g id="edge5" class="edge">
+<title>r&#45;&gt;agenda</title>
+<path fill="none" stroke="black" d="M274.66,-297.76C327.64,-300.46 409.98,-304.66 477.65,-308.12"/>
+<polygon fill="black" stroke="black" points="477.78,-311.63 487.94,-308.64 478.14,-304.64 477.78,-311.63"/>
+</g>
+<!-- billing -->
+<g id="node8" class="node">
+<title>billing</title>
+<path fill="#e9f2f5" stroke="black" d="M665,-268C665,-268 523,-268 523,-268 517,-268 511,-262 511,-256 511,-256 511,-244 511,-244 511,-238 517,-232 523,-232 523,-232 665,-232 665,-232 671,-232 677,-238 677,-244 677,-244 677,-256 677,-256 677,-262 671,-268 665,-268"/>
+<text text-anchor="middle" x="594" y="-253.4" font-family="DejaVu Sans" font-size="12.00">CU09 · Cobros y pagos</text>
+<text text-anchor="middle" x="594" y="-240.4" font-family="DejaVu Sans" font-size="12.00">Comprobante imprimible</text>
+</g>
+<!-- r&#45;&gt;billing -->
+<g id="edge6" class="edge">
+<title>r&#45;&gt;billing</title>
+<path fill="none" stroke="black" d="M274.66,-288.46C333.8,-281.31 429.55,-269.75 500.61,-261.16"/>
+<polygon fill="black" stroke="black" points="501.4,-264.59 510.91,-259.92 500.56,-257.64 501.4,-264.59"/>
+</g>
+<!-- clinical -->
+<g id="node7" class="node">
+<title>clinical</title>
+<path fill="#e9f2f5" stroke="black" d="M714,-36C714,-36 474,-36 474,-36 468,-36 462,-30 462,-24 462,-24 462,-12 462,-12 462,-6 468,0 474,0 474,0 714,0 714,0 720,0 726,-6 726,-12 726,-12 726,-24 726,-24 726,-30 720,-36 714,-36"/>
+<text text-anchor="middle" x="594" y="-21.4" font-family="DejaVu Sans" font-size="12.00">CU07–08 · Mi agenda y atención</text>
+<text text-anchor="middle" x="594" y="-8.4" font-family="DejaVu Sans" font-size="12.00">Antecedentes / borrador / cierre / adenda</text>
+</g>
+<!-- m&#45;&gt;clinical -->
+<g id="edge7" class="edge">
+<title>m&#45;&gt;clinical</title>
+<path fill="none" stroke="black" d="M267.97,-66.93C282.41,-64.27 298.34,-61.42 313,-59 358.52,-51.49 408.31,-43.97 453.13,-37.46"/>
+<polygon fill="black" stroke="black" points="453.81,-40.9 463.2,-36 452.81,-33.97 453.81,-40.9"/>
+</g>
+<!-- a&#45;&gt;billing -->
+<g id="edge11" class="edge">
+<title>a&#45;&gt;billing</title>
+<path fill="none" stroke="black" d="M275.02,-181.08C287.44,-184.92 300.62,-188.79 313,-192 375.08,-208.12 445.83,-222.74 500.67,-233.27"/>
+<polygon fill="black" stroke="black" points="500.24,-236.75 510.72,-235.19 501.55,-229.88 500.24,-236.75"/>
+<text text-anchor="middle" x="376.5" y="-223" font-family="DejaVu Sans" font-size="10.00">Solo anulación autorizada</text>
+</g>
+<!-- settings -->
+<g id="node9" class="node">
+<title>settings</title>
+<path fill="#e9f2f5" stroke="black" d="M702,-210C702,-210 486,-210 486,-210 480,-210 474,-204 474,-198 474,-198 474,-186 474,-186 474,-180 480,-174 486,-174 486,-174 702,-174 702,-174 708,-174 714,-180 714,-186 714,-186 714,-198 714,-198 714,-204 708,-210 702,-210"/>
+<text text-anchor="middle" x="594" y="-195.4" font-family="DejaVu Sans" font-size="12.00">CU03, CU11 · Administración</text>
+<text text-anchor="middle" x="594" y="-182.4" font-family="DejaVu Sans" font-size="12.00">Usuarios / médicos / tarifas / horarios</text>
+</g>
+<!-- a&#45;&gt;settings -->
+<g id="edge8" class="edge">
+<title>a&#45;&gt;settings</title>
+<path fill="none" stroke="black" d="M291,-168.49C339.65,-172.28 405.76,-177.42 463.72,-181.94"/>
+<polygon fill="black" stroke="black" points="463.45,-185.42 473.69,-182.71 464,-178.45 463.45,-185.42"/>
+</g>
+<!-- reports -->
+<g id="node10" class="node">
+<title>reports</title>
+<path fill="#e9f2f5" stroke="black" d="M638.5,-152C638.5,-152 549.5,-152 549.5,-152 543.5,-152 537.5,-146 537.5,-140 537.5,-140 537.5,-128 537.5,-128 537.5,-122 543.5,-116 549.5,-116 549.5,-116 638.5,-116 638.5,-116 644.5,-116 650.5,-122 650.5,-128 650.5,-128 650.5,-140 650.5,-140 650.5,-146 644.5,-152 638.5,-152"/>
+<text text-anchor="middle" x="594" y="-130.9" font-family="DejaVu Sans" font-size="12.00">CU10 · Reportes</text>
+</g>
+<!-- a&#45;&gt;reports -->
+<g id="edge9" class="edge">
+<title>a&#45;&gt;reports</title>
+<path fill="none" stroke="black" d="M291,-157.51C358.87,-152.23 460.72,-144.3 527.03,-139.14"/>
+<polygon fill="black" stroke="black" points="527.66,-142.6 537.35,-138.33 527.11,-135.62 527.66,-142.6"/>
+</g>
+<!-- audit -->
+<g id="node11" class="node">
+<title>audit</title>
+<path fill="#e9f2f5" stroke="black" d="M639,-94C639,-94 549,-94 549,-94 543,-94 537,-88 537,-82 537,-82 537,-70 537,-70 537,-64 543,-58 549,-58 549,-58 639,-58 639,-58 645,-58 651,-64 651,-70 651,-70 651,-82 651,-82 651,-88 645,-94 639,-94"/>
+<text text-anchor="middle" x="594" y="-72.9" font-family="DejaVu Sans" font-size="12.00">CU11 · Auditoría</text>
+</g>
+<!-- a&#45;&gt;audit -->
+<g id="edge10" class="edge">
+<title>a&#45;&gt;audit</title>
+<path fill="none" stroke="black" d="M291.22,-145.66C339.32,-133.96 404.44,-118.28 462,-105 483.07,-100.14 506.08,-94.99 526.85,-90.4"/>
+<polygon fill="black" stroke="black" points="527.84,-93.77 536.85,-88.2 526.33,-86.93 527.84,-93.77"/>
+</g>
+</g>
+</svg>
+</section><section><h2>Figura 5. Acceso — CU01</h2><p>Formulario con usuario y contraseña. Un error devuelve un mensaje genérico; no existe registro público ni selector libre de privilegios.</p><a href="screens/01-acceso.png"><img src="screens/01-acceso.png" alt="Figura 5. Acceso — CU01"></a></section><section><h2>Figura 6. Menú de recepción — CU01</h2><p>Acceso directo a pacientes, agenda y cobros. Médico y administradora reciben menús diferentes.</p><a href="screens/02-recepcion.png"><img src="screens/02-recepcion.png" alt="Figura 6. Menú de recepción — CU01"></a></section><section><h2>Figura 7. Pacientes — CU02</h2><p>Búsqueda por documento o nombre, formulario con datos requeridos y actualización del registro existente.</p><a href="screens/03-pacientes.png"><img src="screens/03-pacientes.png" alt="Figura 7. Pacientes — CU02"></a></section><section><h2>Figura 8. Documento duplicado — E02</h2><p>La combinación de tipo y número es única en base de datos. El error no crea otro paciente y permite localizar el existente.</p><a href="screens/04-duplicidad.png"><img src="screens/04-duplicidad.png" alt="Figura 8. Documento duplicado — E02"></a></section><section><h2>Figura 9. Agenda y gestión de citas — CU04 a CU06</h2><p>Filtro por fecha y médico, disponibilidad, selección de turnos, creación/reprogramación y cambios de estado. La reprogramación conserva fecha anterior y responsable.</p><a href="screens/05-agenda.png"><img src="screens/05-agenda.png" alt="Figura 9. Agenda y gestión de citas — CU04 a CU06"></a></section><section><h2>Figura 10. Protección clínica — E03</h2><p>La ruta clínica rechaza a recepción con HTTP 403. No basta con ocultar un enlace.</p><a href="screens/06-acceso-denegado.png"><img src="screens/06-acceso-denegado.png" alt="Figura 10. Protección clínica — E03"></a></section><section><h2>Figura 11. Atención y borrador — CU07 y CU08</h2><p>El médico asignado consulta antecedentes y registra motivo, antecedentes, hallazgos, valoración e indicaciones.</p><a href="screens/07-atencion.png"><img src="screens/07-atencion.png" alt="Figura 11. Atención y borrador — CU07 y CU08"></a></section><section><h2>Figura 12. Cierre y adenda — CU08</h2><p>El registro cerrado se presenta como solo lectura. La adenda conserva autor, fecha y vínculo a la atención.</p><a href="screens/08-cierre-adenda.png"><img src="screens/08-cierre-adenda.png" alt="Figura 12. Cierre y adenda — CU08"></a></section><section><h2>Figura 13. Cobros — CU09</h2><p>Importe histórico, atención asociada, paciente y estado. Solo admite el importe completo.</p><a href="screens/09-cobros.png"><img src="screens/09-cobros.png" alt="Figura 13. Cobros — CU09"></a></section><section><h2>Figura 14. Comprobante interno — CU09</h2><p>Referencia única, fecha, autor, importe y medio. Se puede imprimir o guardar como PDF desde el navegador.</p><a href="screens/10-comprobante.png"><img src="screens/10-comprobante.png" alt="Figura 14. Comprobante interno — CU09"></a></section><section><h2>Figura 15. Administración — CU03 y CU11</h2><p>Creación de usuarios, activación/desactivación, asociación de médicos, especialidades, tarifas y publicación o retiro de intervalos disponibles o bloqueados.</p><a href="screens/11-administracion.png"><img src="screens/11-administracion.png" alt="Figura 15. Administración — CU03 y CU11"></a></section><section><h2>Figura 16. Reportes — CU10</h2><p>Filtros de periodo, citas agrupadas por estado, atenciones por médico e ingresos por medio; excluye pagos anulados.</p><a href="screens/12-reportes.png"><img src="screens/12-reportes.png" alt="Figura 16. Reportes — CU10"></a></section><section><h2>Figura 17. Auditoría — CU11</h2><p>Filtro por usuario o acción. Muestra autor, fecha, entidad y registro sin copiar contenido clínico.</p><a href="screens/13-auditoria.png"><img src="screens/13-auditoria.png" alt="Figura 17. Auditoría — CU11"></a></section><section><h2>Figura 18. Conflicto de horario — E01</h2><p>La API responde 409. React conserva paciente, médico, hora y motivo para corregir el intento.</p><a href="screens/15-conflicto.png"><img src="screens/15-conflicto.png" alt="Figura 18. Conflicto de horario — E01"></a></section><section><h2>Figura 19. Estado de carga</h2><p>Aviso visible durante una consulta real retenida en la prueba de navegador; región accesible de estado.</p><a href="screens/16-carga.png"><img src="screens/16-carga.png" alt="Figura 19. Estado de carga"></a></section><section><h2>Figura 20. Consulta sin resultados</h2><p>Los filtros permanecen y cada reporte muestra un estado vacío explícito.</p><a href="screens/17-sin-resultados.png"><img src="screens/17-sin-resultados.png" alt="Figura 20. Consulta sin resultados"></a></section>

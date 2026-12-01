@@ -1,0 +1,23 @@
+digraph Components {
+graph [rankdir=TB,bgcolor="white",pad=0.3,nodesep=0.3,ranksep=0.7,fontname="DejaVu Sans",label="Figura 2. Componentes UML — monolito modular",labelloc=t,fontsize=18];
+node [shape=component,style="filled",fillcolor="#e9f2f5",fontname="DejaVu Sans",fontsize=12,margin="0.2,0.15"];
+edge [style=dashed,arrowhead=open,fontname="DejaVu Sans",fontsize=9];
+ui [label="«component» Interfaz React SPA\nFormularios y navegación por rol"];
+auth [label="«component» Seguridad\nSesión opaca · CSRF · roles()\nAutenticación y autorización"];
+admin [label="«component» Administración\nUsuarios · Médicos · Disponibilidad"];
+patients [label="«component» Pacientes\nIdentidad única y datos administrativos"];
+agenda [label="«component» Agenda\nbook · validateSlot · changeState\nControl de cruces (CU04)"];
+clinical [label="«component» Atención clínica\nsaveEncounter · addendum\nCierre atómico (CU08)"];
+billing [label="«component» Cobros\npay · anulación · comprobante"];
+report [label="«component» Consulta administrativa\nReportes y lectura de auditoría"];
+audit [label="«component» Registro de auditoría\nlog: autor, acción, entidad, fecha"];
+persistence [label="«component» Persistencia\ntx · all/get/run · openDatabase\nSQLite y restricciones"];
+ui -> auth [label="«use» HTTPS / JSON API"];
+auth -> admin;auth -> patients;auth -> agenda [constraint=false];auth -> clinical [constraint=false];auth -> billing [constraint=false];auth -> report;
+clinical -> billing [constraint=false,label="«use» cobro único"];
+agenda -> audit;clinical -> audit;billing -> audit;admin -> audit;patients -> audit;
+{rank=same;admin;patients;report;}
+{rank=same;agenda;clinical;billing;}
+admin->agenda [style=invis];patients->clinical [style=invis];report->billing [style=invis];
+report -> persistence; audit -> persistence;agenda -> persistence;clinical -> persistence;billing -> persistence;patients -> persistence;admin -> persistence;auth -> persistence;
+}
