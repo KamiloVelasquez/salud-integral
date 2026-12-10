@@ -49,7 +49,7 @@ Para depurar localmente contra la base de **producción** (todas las escrituras 
    - `PUBLIC_BASE_URL` — origen público de la app, por ejemplo `https://tu-dominio.com`.
 4. Vuelva a desplegar después de añadir o cambiar variables.
 
-`api/[...path].js` entrega todas las rutas `/api/*` a una instancia Express compartida durante la vida de la función. La instancia del cliente libSQL se conserva entre invocaciones cálidas; no se crea una conexión nueva por petición. Vercel sirve el frontend estático y `vercel.json` enruta las rutas de cliente a `index.html`, excluyendo `/api/*` para que las solicitudes lleguen a la función. En producción la aplicación rechaza explícitamente URLs `file:` o credenciales Turso ausentes.
+`api/index.js` entrega todas las rutas `/api/*` a una instancia Express compartida durante la vida de la función; `vercel.json` las reescribe a esa función antes del fallback del frontend. La instancia del cliente libSQL se conserva entre invocaciones cálidas; no se crea una conexión nueva por petición. Vercel sirve el frontend estático y enruta las rutas de cliente a `index.html`, excluyendo `/api/*`. En producción la aplicación rechaza explícitamente URLs `file:` o credenciales Turso ausentes.
 
 El enlace **¿Olvidó su contraseña?** envía un token de un solo uso, válido por 30 minutos, mediante Resend. Para activar esta opción se requieren las tres variables de correo anteriores y un remitente verificado. Administración puede guardar el correo de cada cuenta y restablecer las contraseñas de otros usuarios desde **Administración**. Ambas formas cierran las sesiones activas de la cuenta. Las solicitudes públicas responden de forma genérica para no revelar si un correo pertenece a una cuenta.
 
