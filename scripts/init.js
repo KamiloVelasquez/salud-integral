@@ -8,6 +8,7 @@ if (!stdin.isTTY)
   throw new Error(
     "Ejecute este comando en una terminal interactiva para ocultar las contraseñas.",
   );
+const db = openDatabase();
 let hidden = false;
 const output = new Writable({
   write(chunk, encoding, callback) {
@@ -27,13 +28,17 @@ async function ask(label, secret = false) {
     stdout.write("\n");
   }
 }
-const db = openDatabase(process.env.DATABASE || "data/salud.db");
 try {
   const username = await ask("Nombre del administrador: ");
   if (!username) throw new Error("Nombre requerido.");
+  const email = await ask("Correo del administrador (para recuperación): ");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+    throw new Error("Correo del administrador inválido.");
   const password = await ask("Contraseña (12–128 caracteres): ", true),
     hash = await hashPassword(password);
-  const rows = [{ username, password: hash, role: "admin" }];
+  const rows = [
+    { username, email: email.toLowerCase(), password: hash, role: "admin" },
+  ];
   if (process.argv.includes("--demo"))
     for (const [name, role] of [
       ["recepcion.demo", "recepcion"],
@@ -46,29 +51,34 @@ try {
           await ask("Contraseña para " + name + ": ", true),
         ),
       });
-  db.tx(() => {
+  await db.tx(async () => {
     let admin;
     for (const u of rows) {
       const id = Number(
-        db.run(
-          "INSERT INTO users(username,password,role) VALUES(?,?,?)",
-          u.username,
-          u.password,
-          u.role,
+        (
+          await db.run(
+          "INSERT INTO users(username,password,role,email) VALUES(?,?,?,?)",
+            u.username,
+            u.password,
+            u.role,
+          u.email || "",
+          )
         ).lastInsertRowid,
       );
       if (u.role === "admin") admin = id;
       if (u.role === "medico") {
         const doctor = Number(
-          db.run(
-            "INSERT INTO doctors(user_id,name,specialty,fee) VALUES(?,'Médico de demostración','Medicina general',80000)",
-            id,
+          (
+            await db.run(
+              "INSERT INTO doctors(user_id,name,specialty,fee) VALUES(?,'Médico de demostración','Medicina general',80000)",
+              id,
+            )
           ).lastInsertRowid,
         );
         for (let n = 1; n <= 14; n++) {
           const d = new Date();
           d.setDate(d.getDate() + n);
-          db.run(
+          await db.run(
             "INSERT INTO availability(doctor_id,day,start,end) VALUES(?,?,?,?)",
             doctor,
             localStamp(d).slice(0, 10),
@@ -79,10 +89,10 @@ try {
       }
     }
     if (rows.length > 1)
-      db.run(
+      await db.run(
         "INSERT INTO patients(doc_type,document,name,birth,phone) VALUES('DEMO','FICTICIO-001','Paciente de demostración','1990-01-01','0000000000')",
       );
-    log(db, admin, "inicialización", "usuario", admin);
+    await log(db, admin, "inicialización", "usuario", admin);
   });
   console.log(
     "Inicialización terminada. Las contraseñas se almacenaron únicamente como hashes.",
@@ -96,5 +106,5 @@ try {
   process.exitCode = 1;
 } finally {
   rl.close();
-  db.close();
+  await db.close();
 }

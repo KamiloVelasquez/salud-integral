@@ -7,15 +7,16 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "concurrently -k \"node --watch server/index.js\" \"vite --host 127.0.0.1\"",
+    "dev": "concurrently -k \"node --watch --env-file-if-exists=.env server/index.js\" \"vite --host 127.0.0.1\"",
     "build": "vite build",
-    "start": "node server/index.js",
-    "init": "node scripts/init.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "init": "node --env-file-if-exists=.env scripts/init.js",
     "test": "node --test tests/*.test.js",
-    "backup": "node scripts/backup.js",
-    "verify:browser": "node scripts/browser-check.js"
+    "verify:browser": "node scripts/browser-check.js",
+    "import": "node --env-file-if-exists=.env scripts/import-sqlite.js"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "express": "5.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

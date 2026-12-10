@@ -46,8 +46,8 @@ export function localDay() {
 export function localStamp(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
-export function log(db, actor, action, entity, record) {
-  db.run(
+export async function log(db, actor, action, entity, record) {
+  await db.run(
     "INSERT INTO audit(actor,action,entity,record_id) VALUES(?,?,?,?)",
     actor,
     action,
@@ -62,7 +62,7 @@ export const transitions = {
   "en atención": ["atendida"],
 };
 const active = "status NOT IN ('cancelada','no asistió')";
-export function validateSlot(db, patient, doctor, starts, exclude = 0) {
+export async function validateSlot(db, patient, doctor, starts, exclude = 0) {
   check(
     typeof starts === "string" &&
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(starts),
@@ -82,18 +82,18 @@ export function validateSlot(db, patient, doctor, starts, exclude = 0) {
     "La cita debe terminar el mismo día.",
   );
   check(
-    db.get("SELECT id FROM patients WHERE id=?", patient),
+    await db.get("SELECT id FROM patients WHERE id=?", patient),
     "Paciente inexistente.",
     404,
   );
   check(
-    db.get(
+    await db.get(
       "SELECT d.id FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1",
       doctor,
     ),
     "Médico no disponible.",
   );
-  const intervals = db.all(
+  const intervals = await db.all(
     "SELECT * FROM availability WHERE doctor_id=? AND day=? AND active=1",
     doctor,
     starts.slice(0, 10),
@@ -109,65 +109,76 @@ export function validateSlot(db, patient, doctor, starts, exclude = 0) {
     "Horario bloqueado.",
   );
   check(
-    !db.get(
+    !(await db.get(
       `SELECT id FROM appointments WHERE id<>? AND ${active} AND (doctor_id=? OR patient_id=?) AND starts<? AND starts>?`,
       exclude,
       doctor,
       patient,
       localStamp(end),
       localStamp(new Date(t.getTime() - 1800000)),
-    ),
+    )),
     "Conflicto de horario: el médico o paciente ya tiene una cita. Seleccione otro turno.",
     409,
   );
 }
-export function book(db, actor, data, existing = 0) {
-  return db.tx(() => {
+export async function book(db, actor, data, existing = 0) {
+  return db.tx(async () => {
     let patient = id(data.patient_id),
       doctor = id(data.doctor_id);
     const reason = text(data.reason, "Motivo", 500);
     const starts = data.starts;
     if (existing) {
-      const a = db.get("SELECT * FROM appointments WHERE id=?", existing);
+      const a = await db.get("SELECT * FROM appointments WHERE id=?", existing);
       check(
         a && ["programada", "confirmada"].includes(a.status),
         "Solo se reprograman citas programadas o confirmadas.",
       );
       patient = a.patient_id;
       doctor = a.doctor_id;
-      validateSlot(db, patient, doctor, starts, existing);
-      db.run(
+      await validateSlot(db, patient, doctor, starts, existing);
+      await db.run(
         "INSERT INTO reschedules(appointment_id,old_start,new_start,author) VALUES(?,?,?,?)",
         existing,
         a.starts,
         starts,
         actor,
       );
-      db.run(
+      await db.run(
         "UPDATE appointments SET starts=?,reason=? WHERE id=?",
         starts,
         reason,
         existing,
       );
     } else {
-      validateSlot(db, patient, doctor, starts);
+      await validateSlot(db, patient, doctor, starts);
       existing = Number(
-        db.run(
-          "INSERT INTO appointments(patient_id,doctor_id,starts,reason) VALUES(?,?,?,?)",
-          patient,
-          doctor,
-          starts,
-          reason,
+        (
+          await db.run(
+            "INSERT INTO appointments(patient_id,doctor_id,starts,reason) VALUES(?,?,?,?)",
+            patient,
+            doctor,
+            starts,
+            reason,
+          )
         ).lastInsertRowid,
       );
     }
-    log(db, actor, data.id ? "reprogramar" : "guardar cita", "cita", existing);
+    await log(
+      db,
+      actor,
+      data.id ? "reprogramar" : "guardar cita",
+      "cita",
+      existing,
+    );
     return existing;
   });
 }
-export function changeState(db, actor, appointment, state) {
-  return db.tx(() => {
-    const a = db.get("SELECT * FROM appointments WHERE id=?", appointment);
+export async function changeState(db, actor, appointment, state) {
+  return db.tx(async () => {
+    const a = await db.get(
+      "SELECT * FROM appointments WHERE id=?",
+      appointment,
+    );
     check(
       a &&
         transitions[a.status]?.includes(state) &&
@@ -179,12 +190,16 @@ export function changeState(db, actor, appointment, state) {
         a.starts <= localStamp(new Date()),
         "No puede marcar inasistencia antes de la cita.",
       );
-    db.run("UPDATE appointments SET status=? WHERE id=?", state, appointment);
-    log(db, actor, state, "cita", appointment);
+    await db.run(
+      "UPDATE appointments SET status=? WHERE id=?",
+      state,
+      appointment,
+    );
+    await log(db, actor, state, "cita", appointment);
   });
 }
-export function assigned(db, actor, appointment) {
-  const a = db.get(
+export async function assigned(db, actor, appointment) {
+  const a = await db.get(
     "SELECT a.*,d.fee,p.name patient FROM appointments a JOIN doctors d ON d.id=a.doctor_id JOIN patients p ON p.id=a.patient_id WHERE a.id=? AND d.user_id=?",
     appointment,
     actor,
@@ -192,10 +207,16 @@ export function assigned(db, actor, appointment) {
   check(a, "Atención no asignada a este médico.", 403);
   return a;
 }
-export function saveEncounter(db, actor, appointment, data, close = false) {
-  return db.tx(() => {
-    const a = assigned(db, actor, appointment);
-    const e = db.get(
+export async function saveEncounter(
+  db,
+  actor,
+  appointment,
+  data,
+  close = false,
+) {
+  return db.tx(async () => {
+    const a = await assigned(db, actor, appointment);
+    const e = await db.get(
       "SELECT * FROM encounters WHERE appointment_id=?",
       appointment,
     );
@@ -226,63 +247,68 @@ export function saveEncounter(db, actor, appointment, data, close = false) {
     const eid =
       e?.id ??
       Number(
-        db.run(
-          "INSERT INTO encounters(appointment_id,author,fee) VALUES(?,?,?)",
-          appointment,
-          actor,
-          a.fee,
+        (
+          await db.run(
+            "INSERT INTO encounters(appointment_id,author,fee) VALUES(?,?,?)",
+            appointment,
+            actor,
+            a.fee,
+          )
         ).lastInsertRowid,
       );
-    db.run(
+    await db.run(
       "UPDATE encounters SET reason=?,history=?,findings=?,assessment=?,instructions=? WHERE id=?",
       ...values,
       eid,
     );
-    db.run(
+    await db.run(
       "UPDATE appointments SET status=? WHERE id=?",
       close ? "atendida" : "en atención",
       appointment,
     );
     if (close) {
-      db.run("UPDATE encounters SET closed=CURRENT_TIMESTAMP WHERE id=?", eid);
-      db.run(
+      await db.run(
+        "UPDATE encounters SET closed=CURRENT_TIMESTAMP WHERE id=?",
+        eid,
+      );
+      await db.run(
         "INSERT INTO charges(encounter_id,amount) SELECT id,fee FROM encounters WHERE id=?",
         eid,
       );
     }
-    log(db, actor, close ? "cerrar" : "borrador", "atencion", eid);
+    await log(db, actor, close ? "cerrar" : "borrador", "atencion", eid);
     return eid;
   });
 }
-export function addendum(db, actor, appointment, body) {
-  return db.tx(() => {
-    assigned(db, actor, appointment);
-    const e = db.get(
+export async function addendum(db, actor, appointment, body) {
+  return db.tx(async () => {
+    await assigned(db, actor, appointment);
+    const e = await db.get(
       "SELECT id FROM encounters WHERE appointment_id=? AND closed IS NOT NULL",
       appointment,
     );
     check(e, "Primero debe cerrar la atención.");
-    db.run(
+    await db.run(
       "INSERT INTO addenda(encounter_id,author,body) VALUES(?,?,?)",
       e.id,
       actor,
       text(body, "Adenda", 10000),
     );
-    log(db, actor, "adenda", "atencion", e.id);
+    await log(db, actor, "adenda", "atencion", e.id);
   });
 }
-export function pay(db, actor, charge, method) {
-  return db.tx(() => {
+export async function pay(db, actor, charge, method) {
+  return db.tx(async () => {
     check(
       ["Efectivo", "Tarjeta", "Transferencia"].includes(method),
       "Medio de pago inválido.",
     );
-    const c = db.get("SELECT * FROM charges WHERE id=?", charge);
+    const c = await db.get("SELECT * FROM charges WHERE id=?", charge);
     check(c, "Cobro no encontrado.", 404);
     check(!c.paid, "Este cobro ya está pagado. No se registró otro pago.", 409);
     const reference =
       "SI-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase();
-    db.run(
+    await db.run(
       "INSERT INTO payments(charge_id,amount,method,reference,author) VALUES(?,?,?,?,?)",
       charge,
       c.amount,
@@ -290,35 +316,35 @@ export function pay(db, actor, charge, method) {
       reference,
       actor,
     );
-    db.run("UPDATE charges SET paid=1 WHERE id=?", charge);
-    log(db, actor, "pagar", "cobro", charge);
+    await db.run("UPDATE charges SET paid=1 WHERE id=?", charge);
+    await log(db, actor, "pagar", "cobro", charge);
     return reference;
   });
 }
-export function voidPayment(db, actor, payment, reason) {
-  return db.tx(() => {
-    const p = db.get(
+export async function voidPayment(db, actor, payment, reason) {
+  return db.tx(async () => {
+    const p = await db.get(
       "SELECT * FROM payments WHERE id=? AND voided IS NULL",
       payment,
     );
     check(p, "Pago inexistente o ya anulado.", 409);
-    db.run(
+    await db.run(
       "UPDATE payments SET voided=CURRENT_TIMESTAMP,void_reason=?,void_author=? WHERE id=?",
       text(reason, "Motivo de anulación", 500),
       actor,
       payment,
     );
-    db.run("UPDATE charges SET paid=0 WHERE id=?", p.charge_id);
-    log(db, actor, "anular pago", "pago", payment);
+    await db.run("UPDATE charges SET paid=0 WHERE id=?", p.charge_id);
+    await log(db, actor, "anular pago", "pago", payment);
   });
 }
-export function freeSlots(db, date, doctor) {
-  const intervals = db.all(
+export async function freeSlots(db, date, doctor) {
+  const intervals = await db.all(
     "SELECT v.*,d.name doctor FROM availability v JOIN doctors d ON d.id=v.doctor_id JOIN users u ON u.id=d.user_id WHERE v.day=? AND v.active=1 AND d.active=1 AND u.active=1" +
       (doctor ? " AND d.id=?" : ""),
     ...(doctor ? [date, doctor] : [date]),
   );
-  const occupied = db.all(
+  const occupied = await db.all(
     `SELECT doctor_id,starts FROM appointments WHERE substr(starts,1,10)=? AND ${active}`,
     date,
   );

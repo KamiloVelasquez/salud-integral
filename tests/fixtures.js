@@ -5,24 +5,24 @@ export async function seed(db, password) {
   const future = new Date();
   future.setDate(future.getDate() + 2);
   const day = localStamp(future).slice(0, 10);
-  db.tx(() => {
+  await db.tx(async () => {
     for (const role of ["admin", "recepcion", "medico"])
-      db.run(
+      await db.run(
         "INSERT INTO users(username,password,role) VALUES(?,?,?)",
         role,
         hash,
         role,
       );
-    db.run(
+    await db.run(
       "INSERT INTO doctors(user_id,name,specialty,fee) VALUES(3,'Médico de demostración','Medicina general',80000)",
     );
-    db.run(
+    await db.run(
       "INSERT INTO patients(doc_type,document,name,birth,phone) VALUES('DEMO','FICTICIO-001','Paciente de demostración','1990-01-01','0000000000')",
     );
-    db.run(
+    await db.run(
       "INSERT INTO patients(doc_type,document,name,birth,phone) VALUES('DEMO','FICTICIO-002','Segundo paciente ficticio','1990-01-01','0000000000')",
     );
-    db.run(
+    await db.run(
       "INSERT INTO availability(doctor_id,day,start,end) VALUES(1,?,?,?)",
       day,
       "08:00",

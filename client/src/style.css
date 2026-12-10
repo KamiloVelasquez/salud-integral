@@ -197,6 +197,10 @@ td form {
   max-width: 480px;
   margin: 30px auto;
 }
+.login-links {
+  margin: 16px 0 0;
+  text-align: center;
+}
 details {
   border-bottom: 1px solid #dbe5ea;
   padding: 16px;

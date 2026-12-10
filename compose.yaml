@@ -2,11 +2,13 @@ services:
   app:
     build: .
     environment:
-      DATABASE: /srv/data/salud.db
+      TURSO_DATABASE_URL: ${TURSO_DATABASE_URL:?Defina TURSO_DATABASE_URL}
+      TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN:?Defina TURSO_AUTH_TOKEN}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       COOKIE_SECURE: "1"
       TRUST_PROXY: "1"
-    volumes:
-      - clinic-data:/srv/data
     restart: unless-stopped
   web:
     image: caddy:2.10.2-alpine
@@ -23,6 +25,5 @@ services:
       - app
     restart: unless-stopped
 volumes:
-  clinic-data:
   caddy-data:
   caddy-config:

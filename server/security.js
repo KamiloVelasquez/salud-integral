@@ -33,9 +33,9 @@ export function security(db, secure) {
       path: "/",
       maxAge: ttl * 1000,
     });
-  function create(res, user = null) {
+  async function create(res, user = null) {
     const token = randomBytes(32).toString("hex");
-    db.run(
+    await db.run(
       "INSERT INTO sessions(token_hash,user_id,expires) VALUES(?,?,?)",
       digest(token),
       user,
@@ -44,17 +44,17 @@ export function security(db, secure) {
     setCookie(res, token);
     return token;
   }
-  const middleware = (req, res, next) => {
+  const middleware = async (req, res, next) => {
     const match = (req.headers.cookie || "")
       .split(";")
       .map((x) => x.trim().split("="))
       .find(([key]) => key === cookieName);
     const token = match?.[1] || "";
     const now = Math.floor(Date.now() / 1000);
-    db.run("DELETE FROM sessions WHERE expires<?", now);
+    await db.run("DELETE FROM sessions WHERE expires<?", now);
     req.sessionToken = /^[a-f0-9]{64}$/.test(token) ? token : null;
     req.session = req.sessionToken
-      ? db.get(
+      ? await db.get(
           "SELECT * FROM sessions WHERE token_hash=? AND expires>?",
           digest(token),
           now,
@@ -64,7 +64,7 @@ export function security(db, secure) {
       req.sessionToken = null;
     }
     req.user = req.session?.user_id
-      ? db.get(
+      ? await db.get(
           "SELECT id,username,role,active FROM users WHERE id=? AND active=1",
           req.session.user_id,
         )
@@ -89,28 +89,28 @@ export function security(db, secure) {
   };
   return {
     middleware,
-    info(req, res) {
-      if (!req.sessionToken) req.sessionToken = create(res);
+    async info(req, res) {
+      if (!req.sessionToken) req.sessionToken = await create(res);
       return {
         user: req.user || null,
         csrf: digest("csrf:" + req.sessionToken),
       };
     },
-    login(req, res, user) {
+    async login(req, res, user) {
       if (req.sessionToken)
-        db.run(
+        await db.run(
           "DELETE FROM sessions WHERE token_hash=?",
           digest(req.sessionToken),
         );
-      const token = create(res, user.id);
+      const token = await create(res, user.id);
       return {
         user: { id: user.id, username: user.username, role: user.role },
         csrf: digest("csrf:" + token),
       };
     },
-    logout(req, res) {
+    async logout(req, res) {
       if (req.sessionToken)
-        db.run(
+        await db.run(
           "DELETE FROM sessions WHERE token_hash=?",
           digest(req.sessionToken),
         );

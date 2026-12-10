@@ -1,16 +1,14 @@
 digraph Deployment {
-graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.4, ranksep=0.6, fontname="DejaVu Sans", label="Figura 1. Despliegue UML — propuesta de una instancia en nube", labelloc=t, fontsize=18];
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.4, ranksep=0.6, fontname="DejaVu Sans", label="Figura 1. Despliegue UML — Vercel + Turso", labelloc=t, fontsize=18];
 node [shape=box3d, fontname="DejaVu Sans", fontsize=12, style=filled, fillcolor="#e9f2f5", margin="0.2,0.15"];
 edge [fontname="DejaVu Sans", fontsize=10, dir=none];
 clients [label="«device» Equipos del consultorio\nRecepción · Médicos · Administradora\n«executionEnvironment» Navegador\n«artifact» React SPA\nHTML / CSS / JavaScript"];
-subgraph cluster_vm {label="«device» Servidor virtual Linux · una instancia";color="#7c9eac";style=rounded;
-proxy [label="«executionEnvironment» Caddy\n«artifact» Caddyfile\nTLS y proxy inverso · puertos 80/443"];
-app [label="«executionEnvironment» Node.js 24 LTS\nAPI Express · proceso único\n«artifact» server/*.js + dist/\nFrontend compilado React"];
-store [shape=cylinder,label="«artifact» salud.db (SQLite WAL)\nVolumen persistente clinic-data\nSolo proceso de aplicación / operador"];
-proxy -> app [label="HTTP :3000\nRed interna Docker"];
-app -> store [label="node:sqlite / sistema de archivos\nBEGIN IMMEDIATE"];
+subgraph cluster_vm {label="«device» Vercel";color="#7c9eac";style=rounded;
+app [label="«executionEnvironment» Node.js 24 LTS\nFunción Express · api/[...path].js\n«artifact» API /api/*"];
+static [label="«artifact» React SPA\nBuild estático en dist/"];
 }
-backup [label="«device» Destino separado de respaldo\nAcceso exclusivo del operador\nCopia diaria cifrada + retención 7 días"];
-clients -> proxy [label="HTTPS 443 · requiere Internet\nCookie de sesión y CSRF"];
-store -> backup [style=dashed,dir=forward,label="«dependency» copia consistente\nSQLite backup + transferencia cifrada\nProcedimiento del operador"];
+turso [shape=cylinder,label="«device» Turso\nBase libSQL gestionada\nTURSO_DATABASE_URL + token privado"];
+clients -> static [label="HTTPS · recursos SPA"];
+clients -> app [label="HTTPS · API /api/*\nCookie de sesión y CSRF"];
+app -> turso [label="@libsql/client · async"];
 }

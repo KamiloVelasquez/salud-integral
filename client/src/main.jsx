@@ -9,6 +9,7 @@ import {
   useParams,
   useNavigate,
   useLocation,
+  useSearchParams,
 } from "react-router-dom";
 import { api, post } from "./api";
 import "./style.css";
@@ -213,6 +214,184 @@ function Login() {
             autoComplete="current-password"
           />
           <button>{busy ? "Ingresando…" : "Iniciar sesión"}</button>
+        </Form>
+        <p className="login-links">
+          <Link to="/forgot-password">¿Olvidó su contraseña?</Link>
+        </p>
+        <p className="login-links">
+          ¿No tiene cuenta? <Link to="/register">Registrarse</Link>
+        </p>
+      </section>
+    </>
+  );
+}
+function RegistrationRequest() {
+  const { busy, run } = useTask();
+  const [form, set] = useState({ username: "", email: "" });
+  const [sent, setSent] = useState(false);
+  return (
+    <>
+      <h1>Solicitar una cuenta</h1>
+      <section className="login">
+        <h2>Registrarse</h2>
+        <p>
+          Administración revisará la solicitud y asignará el rol. No se crea
+          una cuenta automáticamente.
+        </p>
+        <Form
+          busy={busy}
+          onSubmit={() =>
+            run(async () => {
+              await post("/registration-requests", form);
+              setSent(true);
+            }, "")
+          }
+        >
+          <Field
+            label="Usuario deseado"
+            name="username"
+            form={form}
+            set={set}
+            minLength={3}
+            maxLength={80}
+            pattern="[A-Za-z0-9._-]{3,80}"
+            autoComplete="username"
+          />
+          <Field
+            label="Correo electrónico"
+            name="email"
+            type="email"
+            form={form}
+            set={set}
+            maxLength={254}
+            autoComplete="email"
+          />
+          <button>{busy ? "Enviando…" : "Enviar solicitud"}</button>
+        </Form>
+        {sent && (
+          <p role="status" className="notice success">
+            Solicitud recibida. Administración la revisará y se comunicará por
+            correo si es aprobada.
+          </p>
+        )}
+        <p className="login-links">
+          <Link to="/login">Volver al inicio de sesión</Link>
+        </p>
+      </section>
+    </>
+  );
+}
+function ForgotPassword() {
+  const { busy, run } = useTask();
+  const [form, set] = useState({ email: "" });
+  const [sent, setSent] = useState(false);
+  return (
+    <>
+      <h1>Recuperar contraseña</h1>
+      <section className="login">
+        <h2>Solicitar enlace</h2>
+        <p>Ingrese el correo asociado a su cuenta.</p>
+        <Form
+          busy={busy}
+          onSubmit={() =>
+            run(async () => {
+              await post("/password-reset/request", form);
+              setSent(true);
+            }, "")
+          }
+        >
+          <Field
+            label="Correo electrónico"
+            name="email"
+            type="email"
+            form={form}
+            set={set}
+            autoComplete="email"
+            maxLength={254}
+          />
+          <button>{busy ? "Enviando…" : "Enviar enlace"}</button>
+        </Form>
+        {sent && (
+          <p role="status" className="notice success">
+            Si el correo está asociado a una cuenta activa, recibirás
+            instrucciones para restablecer la contraseña.
+          </p>
+        )}
+        <p className="login-links">
+          <Link to="/login">Volver al inicio de sesión</Link>
+        </p>
+      </section>
+    </>
+  );
+}
+function ResetPassword() {
+  const [searchParams] = useSearchParams(),
+    { busy, run } = useTask();
+  const token = searchParams.get("token") || "";
+  const [form, set] = useState({ password: "", confirm: "" });
+  const [done, setDone] = useState(false);
+  if (!token)
+    return (
+      <>
+        <h1>Enlace inválido</h1>
+        <section className="login">
+          <p>Solicite un enlace nuevo para recuperar su contraseña.</p>
+          <Link to="/forgot-password">Solicitar enlace</Link>
+        </section>
+      </>
+    );
+  if (done)
+    return (
+      <>
+        <h1>Contraseña actualizada</h1>
+        <section className="login">
+          <p role="status" className="notice success">
+            Ya puede iniciar sesión con su nueva contraseña.
+          </p>
+          <Link to="/login">Ir a iniciar sesión</Link>
+        </section>
+      </>
+    );
+  return (
+    <>
+      <h1>Crear contraseña nueva</h1>
+      <section className="login">
+        <Form
+          busy={busy}
+          onSubmit={() =>
+            run(async () => {
+              if (form.password !== form.confirm)
+                throw new Error("Las contraseñas no coinciden.");
+              await post("/password-reset/complete", {
+                token,
+                password: form.password,
+              });
+              setDone(true);
+              set({ password: "", confirm: "" });
+            }, "")
+          }
+        >
+          <Field
+            label="Nueva contraseña (mínimo 12 caracteres)"
+            name="password"
+            type="password"
+            form={form}
+            set={set}
+            minLength={12}
+            maxLength={128}
+            autoComplete="new-password"
+          />
+          <Field
+            label="Confirmar contraseña"
+            name="confirm"
+            type="password"
+            form={form}
+            set={set}
+            minLength={12}
+            maxLength={128}
+            autoComplete="new-password"
+          />
+          <button>{busy ? "Guardando…" : "Restablecer contraseña"}</button>
         </Form>
       </section>
     </>
@@ -1005,7 +1184,13 @@ function Receipt() {
     </>
   );
 }
-const blankUser = { username: "", password: "", role: "recepcion" },
+const blankUser = {
+    username: "",
+    email: "",
+    password: "",
+    role: "recepcion",
+  },
+  blankAdminReset = { user_id: "", password: "" },
   blankDoctor = { user_id: "", name: "", specialty: "", fee: "" },
   blankAvailability = {
     doctor_id: "",
@@ -1016,10 +1201,15 @@ const blankUser = { username: "", password: "", role: "recepcion" },
   };
 function Settings() {
   const r = useResource("/settings"),
+    requests = useResource("/registration-requests"),
     { busy, run } = useTask(),
     [user, setUser] = useState(blankUser),
+    [emails, setEmails] = useState({}),
+    [adminReset, setAdminReset] = useState(blankAdminReset),
+    [approvals, setApprovals] = useState({}),
     [doctor, setDoctor] = useState(blankDoctor),
     [availability, setAvailability] = useState(blankAvailability);
+  const { user: currentUser } = useContext(Auth);
   return (
     <>
       <h1>Administración</h1>
@@ -1051,6 +1241,15 @@ function Settings() {
                   autoComplete="off"
                 />
                 <Field
+                  label="Correo de recuperación"
+                  name="email"
+                  type="email"
+                  form={user}
+                  set={setUser}
+                  autoComplete="email"
+                  maxLength={254}
+                />
+                <Field
                   label="Contraseña (mínimo 12 caracteres)"
                   name="password"
                   type="password"
@@ -1078,15 +1277,45 @@ function Settings() {
               <thead>
                 <tr>
                   <th scope="col">Usuario</th>
+                  <th scope="col">Correo de recuperación</th>
                   <th scope="col">Rol</th>
                   <th scope="col">Estado</th>
-                  <th scope="col">Acción</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {r.data.users.map((u) => (
                   <tr key={u.id}>
                     <td>{u.username}</td>
+                    <td>
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          run(async () => {
+                            await post("/users/" + u.id + "/email", {
+                              email: emails[u.id] ?? u.email ?? "",
+                            });
+                            r.reload();
+                          });
+                        }}
+                      >
+                        <input
+                          aria-label={"Correo de recuperación para " + u.username}
+                          type="email"
+                          autoComplete="email"
+                          maxLength={254}
+                          required
+                          value={emails[u.id] ?? u.email ?? ""}
+                          onChange={(event) =>
+                            setEmails((current) => ({
+                              ...current,
+                              [u.id]: event.target.value,
+                            }))
+                          }
+                        />
+                        <button disabled={busy}>Guardar correo</button>
+                      </form>
+                    </td>
                     <td>{u.role}</td>
                     <td>{u.active ? "Activo" : "Inactivo"}</td>
                     <td>
@@ -1107,6 +1336,148 @@ function Settings() {
                 ))}
               </tbody>
             </table>
+            {r.data.users.some((u) => u.id !== currentUser.id) && (
+              <section>
+                <h3>Restablecer contraseña de una cuenta</h3>
+                <p>
+                  La persona deberá iniciar sesión con la nueva contraseña. Se
+                  cerrarán sus sesiones activas.
+                </p>
+                <Form
+                  busy={busy}
+                  onSubmit={() =>
+                    run(async () => {
+                      await post(
+                        "/users/" + adminReset.user_id + "/password",
+                        { password: adminReset.password },
+                      );
+                      setAdminReset((current) => ({
+                        ...current,
+                        password: "",
+                      }));
+                    })
+                  }
+                >
+                  <div className="grid">
+                    <Select
+                      label="Cuenta"
+                      name="user_id"
+                      form={adminReset}
+                      set={setAdminReset}
+                      options={r.data.users
+                        .filter((u) => u.id !== currentUser.id)
+                        .map((u) => ({
+                          value: u.id,
+                          label: `${u.username} · ${u.role}`,
+                        }))}
+                    />
+                    <Field
+                      label="Nueva contraseña (mínimo 12 caracteres)"
+                      name="password"
+                      type="password"
+                      form={adminReset}
+                      set={setAdminReset}
+                      minLength={12}
+                      maxLength={128}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                  <button>Restablecer contraseña</button>
+                </Form>
+              </section>
+            )}
+          </section>
+          <section>
+            <h2>Solicitudes de cuenta</h2>
+            <p>
+              Al aprobar, asigne solo un rol autorizado y entregue la
+              contraseña inicial por un canal seguro.
+            </p>
+            <Status resource={requests} />
+            {requests.data?.length ? (
+              requests.data.map((request) => {
+                const form = approvals[request.id] || {
+                  role: "recepcion",
+                  password: "",
+                };
+                const setForm = (next) =>
+                  setApprovals((current) => ({
+                    ...current,
+                    [request.id]: next,
+                  }));
+                return (
+                  <article key={request.id}>
+                    <h3>{request.username}</h3>
+                    <p>
+                      {request.email} · Solicitud: {request.created}
+                    </p>
+                    <Form
+                      busy={busy}
+                      onSubmit={() =>
+                        run(async () => {
+                          await post(
+                            "/registration-requests/" +
+                              request.id +
+                              "/approve",
+                            { role: form.role, password: form.password },
+                          );
+                          setApprovals((current) => {
+                            const next = { ...current };
+                            delete next[request.id];
+                            return next;
+                          });
+                          requests.reload();
+                          r.reload();
+                        })
+                      }
+                    >
+                      <div className="grid">
+                        <Select
+                          label="Rol asignado"
+                          name="role"
+                          form={form}
+                          set={setForm}
+                          options={[
+                            { value: "recepcion", label: "Recepción" },
+                            { value: "medico", label: "Médico" },
+                          ]}
+                        />
+                        <Field
+                          label="Contraseña inicial (mínimo 12 caracteres)"
+                          name="password"
+                          type="password"
+                          form={form}
+                          set={setForm}
+                          minLength={12}
+                          maxLength={128}
+                          autoComplete="new-password"
+                        />
+                      </div>
+                      <button>Aprobar y crear cuenta</button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          run(async () => {
+                            await post(
+                              "/registration-requests/" +
+                                request.id +
+                                "/reject",
+                            );
+                            requests.reload();
+                          })
+                        }
+                      >
+                        Rechazar solicitud
+                      </button>
+                    </Form>
+                  </article>
+                );
+              })
+            ) : (
+              requests.data && <Empty>Sin solicitudes pendientes.</Empty>
+            )}
           </section>
           <section>
             <h2>Médicos, especialidades y tarifas</h2>
@@ -1510,6 +1881,12 @@ function Shell() {
           )}
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route
+              path="/register"
+              element={<RegistrationRequest />}
+            />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/"
               element={

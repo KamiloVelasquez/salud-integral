@@ -9,10 +9,10 @@ FROM node:24-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 TZ=America/Bogota
 WORKDIR /srv
 COPY package*.json ./
-RUN npm ci --omit=dev && mkdir -p /srv/data && chown node:node /srv/data
+RUN npm ci --omit=dev
 COPY --from=build /srv/dist ./dist
 COPY server ./server
-COPY scripts/init.js scripts/backup.js ./scripts/
+COPY scripts/init.js scripts/import-sqlite.js ./scripts/
 USER node
 EXPOSE 3000
 CMD ["node","server/index.js"]

@@ -11,7 +11,7 @@ clinical [label="«component» Atención clínica\nsaveEncounter · addendum\nCi
 billing [label="«component» Cobros\npay · anulación · comprobante"];
 report [label="«component» Consulta administrativa\nReportes y lectura de auditoría"];
 audit [label="«component» Registro de auditoría\nlog: autor, acción, entidad, fecha"];
-persistence [label="«component» Persistencia\ntx · all/get/run · openDatabase\nSQLite y restricciones"];
+persistence [label="«component» Persistencia asíncrona\ntx · all/get/run · openDatabase\nTurso/libSQL y restricciones"];
 ui -> auth [label="«use» HTTPS / JSON API"];
 auth -> admin;auth -> patients;auth -> agenda [constraint=false];auth -> clinical [constraint=false];auth -> billing [constraint=false];auth -> report;
 clinical -> billing [constraint=false,label="«use» cobro único"];

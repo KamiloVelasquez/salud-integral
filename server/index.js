@@ -1,6 +1,5 @@
 import { createApp } from "./app.js";
 const { app, db } = createApp({
-  database: process.env.DATABASE || "data/salud.db",
   secure: process.env.COOKIE_SECURE === "1",
   trustProxy: process.env.TRUST_PROXY === "1",
 });

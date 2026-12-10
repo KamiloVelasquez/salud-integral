@@ -1,13 +1,22 @@
 # Salud Integral — React + Node.js
-Proyecto académico completo del consultorio médico: frontend **React**, API **Node.js + Express**, persistencia **SQLite**, tres roles, citas, atención clínica, cobros, reportes y auditoría. Esta versión sustituye Flask/Jinja; la aplicación no requiere Python.
 
-## 1. Requisitos
-- **Node.js 24 LTS** (incluye npm y `node:sqlite`). Compruebe: `node --version`.
-- Windows, Linux o macOS. No necesita instalar un servidor de base de datos.
-- Descomprima el proyecto y abra una terminal dentro de `salud-integral-react-node` (la carpeta que contiene `package.json`).
+Aplicación académica de consultorio: frontend **React**, API **Node.js + Express**, persistencia **Turso/libSQL**, tres roles, citas, atención clínica, cobros, reportes y auditoría.
 
-## 2. Arranque rápido para presentar el proyecto
-Ejecute estos comandos uno por uno:
+## Requisitos
+
+- Node.js 24 y npm.
+- Una base Turso y su token de autenticación para ejecución remota.
+- Windows, Linux o macOS.
+
+## Desarrollo local
+
+Instale dependencias y configure el archivo `.env` (ya ignorado por Git):
+
+```dotenv
+TURSO_DATABASE_URL=file:./data/salud.db
+```
+
+Esta URL elige explícitamente una base libSQL local para desarrollo; no se usa un fallback automático. No necesita token para `file:`. Para probar contra una base remota, configure además `TURSO_AUTH_TOKEN` con el token de esa base. No imprima ni incluya tokens en el repositorio.
 
 ```sh
 npm ci
@@ -16,122 +25,92 @@ npm run build
 npm start
 ```
 
-1. `npm ci` instala exactamente las versiones del archivo de bloqueo.
-2. `npm run init -- --demo` pide el nombre del administrador y tres contraseñas, ocultas al escribir. Use entre 12 y 128 caracteres. Crea recepción, médico, paciente ficticio y horarios para los siguientes 14 días. Se ejecuta una sola vez sobre una base nueva.
-3. `npm run build` compila React en `dist/` (también se incluye una compilación en el ZIP).
-4. `npm start` inicia Node en http://127.0.0.1:3000 y sirve tanto la web como la API.
+La inicialización interactiva solicita usuario, correo de recuperación y contraseña del administrador; las contraseñas se solicitan ocultas y se guardan como hashes scrypt. También crea los usuarios y horarios de demostración si se indicó `--demo`. Abra http://127.0.0.1:3000. No hay contraseñas predeterminadas. Para iniciar sin datos demo, ejecute `npm run init`.
 
-**Abra http://127.0.0.1:3000**, no el archivo `index.html` con doble clic.
+Desarrollo con recarga:
 
-Cuentas demo:
-- Administradora: el nombre que eligió.
-- Recepción: `recepcion.demo`.
-- Médico: `medico.demo`.
-
-No hay contraseñas predeterminadas. Las claves elegidas se almacenan únicamente como hashes scrypt. Para comenzar sin datos demo, utilice `npm run init` en lugar del comando con `--demo`.
-
-### Recorrido recomendado
-1. Recepción: Pacientes → registrar o buscar paciente.
-2. Agenda → seleccionar una fecha futura con horario, médico y turno → confirmar cita.
-3. En esa fecha: «Registrar llegada» deja la cita en espera.
-4. Médico: Mi agenda → misma fecha → Abrir atención → Guardar borrador → Cerrar y generar cobro.
-5. Recepción: Cobros → Registrar pago → abrir comprobante → imprimir o guardar PDF.
-6. Administradora: Reportes y Auditoría. También gestiona cuentas, médicos, tarifas y horarios.
-
-La demo incluye un médico; el administrador puede registrar los cuatro del caso. El paciente no tiene portal.
-
-## 3. Desarrollo
 ```sh
 npm run dev
 ```
-Abra http://127.0.0.1:5173. Vite sirve React y reenvía `/api` a Node en el puerto 3000. El backend se recarga al guardar. Si el puerto 3000 está ocupado, cierre la ejecución anterior de `npm start` antes de usar `npm run dev`.
 
-## 4. Despliegue con Docker y HTTPS
-Se incluye `Dockerfile`, `compose.yaml` y `Caddyfile`. Requiere un servidor Linux con Docker Compose, dominio que apunte al servidor y puertos 80/443 libres.
+Abra http://127.0.0.1:5173. Vite reenvía `/api` a Node en el puerto 3000.
 
-En Bash del servidor:
+## Despliegue en Vercel
+
+1. Cree una base de datos Turso y genere un token de autenticación para ella.
+2. Importe este proyecto en Vercel usando la raíz del repositorio. El build genera `dist/`; `vercel.json` configura el build y las rutas de frontend.
+3. En **Project → Settings → Environment Variables**, configure estos nombres exactamente para los entornos deseados:
+   - `TURSO_DATABASE_URL` — URL de la base Turso.
+   - `TURSO_AUTH_TOKEN` — token privado de esa base.
+   - `RESEND_API_KEY` — clave privada de Resend para enviar recuperación por correo.
+   - `EMAIL_FROM` — remitente verificado en Resend, por ejemplo `Salud Integral <no-reply@tu-dominio.com>`.
+   - `PUBLIC_BASE_URL` — origen público de la app, por ejemplo `https://tu-dominio.com`.
+4. Vuelva a desplegar después de añadir o cambiar variables.
+
+`api/[...path].js` entrega todas las rutas `/api/*` a una instancia Express compartida durante la vida de la función. La instancia del cliente libSQL se conserva entre invocaciones cálidas; no se crea una conexión nueva por petición. Vercel sirve el frontend estático y `vercel.json` enruta las rutas de cliente a `index.html`. En producción la aplicación rechaza explícitamente URLs `file:` o credenciales Turso ausentes.
+
+El enlace **¿Olvidó su contraseña?** envía un token de un solo uso, válido por 30 minutos, mediante Resend. Para activar esta opción se requieren las tres variables de correo anteriores y un remitente verificado. Administración puede guardar el correo de cada cuenta y restablecer las contraseñas de otros usuarios desde **Administración**. Ambas formas cierran las sesiones activas de la cuenta. Las solicitudes públicas responden de forma genérica para no revelar si un correo pertenece a una cuenta.
+
+**Registrarse** crea una solicitud pendiente, no una cuenta con acceso inmediato. Administración la revisa, asigna recepción o médico y define la contraseña inicial; no se puede solicitar ni asignar el rol de administrador desde el formulario público. Entregue la contraseña inicial por un canal seguro. Los datos duplicados no revelan si ya existe una cuenta.
+
+La aplicación no se ha desplegado ni probado contra una base Turso o proyecto Vercel real en esta entrega.
+
+## Inicialización e importación
+
+`npm run init -- --demo` inicializa la base indicada por las variables de entorno. Solicita un correo para recuperación del administrador. La inicialización debe ejecutarse una vez por base nueva; no crea usuarios en cada arranque. Las cuentas demo no tienen correo hasta que administración lo configure.
+
+La antigua base SQLite **no se transfiere automáticamente**. Para una base existente pequeña, primero configure `.env` con el destino Turso y luego use:
+
 ```sh
-export DOMAIN=consultorio.su-dominio.com
-docker compose up -d --build
-docker compose exec app npm run init
+npm run import -- "data/salud.db"
 ```
-Reemplace el dominio antes de ejecutar. Abra `https://SU_DOMINIO`. Caddy obtiene el certificado; requiere acceso a Internet y DNS correcto. No se ha contratado ni publicado infraestructura externa durante esta entrega.
 
-- Caddy expone únicamente 80/443; Node escucha en la red interna, puerto 3000.
-- El volumen `clinic-data` conserva la base entre despliegues.
-- Sesiones opacas con cookie HttpOnly/SameSite=Strict, Secure en despliegue; en la base se guarda solo el hash del identificador de sesión.
-- `TRUST_PROXY=1` se usa únicamente detrás del proxy controlado. No exponga directamente el contenedor Node con esa opción.
-- Una instancia Node, sin clúster ni réplicas. Para escalar a varias sedes, migre persistencia y control de intentos a servicios compartidos.
-- El límite de intentos de login vive en memoria del proceso y se reinicia al reiniciar Node.
+La importación abre el SQLite de origen en solo lectura, se rechaza si el destino tiene registros y permite hasta 5.000 registros en total para limitar el tamaño y duración de la transacción. Solo imprime el conteo final, nunca los valores de filas. Haga y verifique un respaldo cifrado del origen antes de migrar; trate ambos archivos y el destino como datos sensibles. Para bases mayores, prepare una migración por lotes revisada y ensayada en una base no productiva.
 
-### Variables opcionales
-| Variable | Valor local | Función |
-|---|---|---|
-| `DATABASE` | `data/salud.db` | Archivo SQLite persistente |
-| `HOST` | `127.0.0.1` | Interfaz de escucha; Docker usa `0.0.0.0` |
-| `PORT` | `3000` | Puerto API y frontend compilado |
-| `COOKIE_SECURE` | `0` | `1` en HTTPS |
-| `TRUST_PROXY` | `0` | `1` solo detrás de Caddy controlado |
-| `TZ` | Zona del sistema | Docker fija `America/Bogota` |
+## Docker y copias de seguridad
 
-No se necesita una clave JWT: las sesiones se almacenan del lado del servidor, expiran a los treinta minutos y se invalidan al salir. No guarde contraseñas en archivos `.env` ni en argumentos de comandos.
+`compose.yaml` también requiere `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` en el entorno de Docker Compose. Mantenga el token en el gestor de secretos del despliegue o en un `.env` local ignorado por Git. Caddy termina HTTPS; active `COOKIE_SECURE=1` y use `TRUST_PROXY=1` solo detrás del proxy controlado.
 
-## 5. Pruebas y evidencias
+La base reside en Turso, no en un volumen de SQLite del contenedor. Configure y compruebe la política de respaldo/exportación desde Turso y mantenga copias protegidas fuera del servicio según sus requisitos de recuperación. Los respaldos anteriores de SQLite no se restauran directamente como respaldo de Turso; pueden importarse mediante el paso anterior.
+
+## Pruebas
+
 ```sh
 npm test
-npm audit
-```
-Pruebas del dominio y API: concurrencia desde dos conexiones SQLite, cruces, duplicados, roles, CSRF, cierre atómico, reintentos, adendas, tarifa histórica, anulación y flujo completo.
-
-Para repetir la prueba visual:
-```sh
-npx playwright install chromium
 npm run build
-npm run verify:browser
 ```
-Usa una base temporal con datos ficticios y claves aleatorias no impresas. Captura pantallas, recorre la web real, prueba 100 solicitudes con concurrencia 20 y verifica respaldo/restauración. Resultados: `docs/verification.json`; pruebas: `docs/unit-tests.txt`. La carga usa pocos registros: no equivale a capacidad certificada de producción.
 
-## 6. Respaldo y recuperación
-```sh
-npm run backup
-```
-Crea un archivo con fecha/hora mediante la API de respaldo de SQLite, consistente con WAL. Puede elegir un archivo nuevo con `npm run backup -- respaldo-nuevo.db`; no sobrescribe archivos existentes.
+Las pruebas usan `file::memory:` con el cliente libSQL y datos ficticios; no necesitan credenciales de nube. Cubren rutas, sesión/CSRF, roles, reglas de agenda, transacciones clínicas, cobros, auditoría, recuperación por token y restablecimiento administrativo. La prueba opcional `npm run verify:browser` requiere Chromium de Playwright.
 
-En Docker:
-```sh
-docker compose exec app npm run backup -- /srv/data/respaldo-nuevo.db
-docker compose cp app:/srv/data/respaldo-nuevo.db ./respaldo-nuevo.db
-```
-Programe respaldo diario y traslado cifrado a un destino separado, con siete copias diarias. La planificación, el cifrado y el destino externo deben configurarse en el servidor; no están activos por incluir este código.
+## Variables de entorno
 
-Restauración: detener la aplicación, preservar el volumen anterior y restaurar el respaldo en un volumen nuevo. Verificar permisos, `PRAGMA integrity_check`, conteos y recorrido funcional antes de volver a operar. Nunca mezclar un archivo restaurado con WAL antiguos ni sobrescribir la base en ejecución. Objetivos académicos: RPO 24 h y RTO 4 h; solo se ensayó restauración local, no el RTO del servidor externo.
+| Variable             | Propósito                                                 |
+| -------------------- | --------------------------------------------------------- |
+| `TURSO_DATABASE_URL` | URL Turso; localmente puede ser `file:./data/salud.db`    |
+| `TURSO_AUTH_TOKEN`   | Token de la base remota; requerido con URLs Turso         |
+| `RESEND_API_KEY`     | Clave de Resend para enviar correos de recuperación        |
+| `EMAIL_FROM`         | Remitente verificado en Resend                             |
+| `PUBLIC_BASE_URL`    | Origen público HTTPS para enlaces de recuperación          |
+| `HOST`               | Interfaz local de escucha (predeterminado `127.0.0.1`)    |
+| `PORT`               | Puerto del servidor (predeterminado `3000`)               |
+| `COOKIE_SECURE`      | `1` para cookies HTTPS                                    |
+| `TRUST_PROXY`        | `1` solo detrás de un proxy confiable                     |
+| `TZ`                 | Zona horaria del proceso; contenedor usa `America/Bogota` |
 
-## 7. Estructura
+No se admiten `DATABASE` ni un fallback implícito a SQLite. Sin la configuración apropiada, el servidor falla al iniciar con un error claro.
+
+## Estructura
+
 ```text
-client/src/main.jsx     Pantallas React y rutas por rol
-client/src/api.js       Cliente HTTP, cookies y CSRF
-client/src/style.css    Interfaz responsive
-server/app.js           API Express y coordinación de casos de uso
-server/security.js      Sesiones, hashes y middleware de permisos
-server/domain.js        Agenda, atención, cobros, adendas y reglas
-server/db.js            Esquema, consultas preparadas y transacciones
-server/index.js         Inicio y cierre del servidor
-scripts/init.js         Inicialización interactiva sin claves en texto plano
-scripts/backup.js       Respaldo consistente
-scripts/browser-check.js Verificación Chromium y recuperación
-tests/                  Pruebas de Node.js
-docs/                   PDF, Word, diagramas, capturas, esquema SQL y resultados
-dist/                   Frontend compilado
+client/src/                 React y API HTTP same-origin
+server/app.js               Rutas Express y coordinación
+server/security.js          Sesiones, hash y permisos
+server/domain.js            Agenda, atención y cobros
+server/db.js                Cliente libSQL async y esquema
+api/[...path].js            Función Node para /api/* en Vercel
+scripts/init.js             Inicialización interactiva
+scripts/import-sqlite.js    Importación acotada del SQLite anterior
+tests/                      Pruebas locales libSQL en memoria
 ```
 
-## 8. Alcance y reglas
-Se conservan CU01–CU11 y RF01–RF09 del caso. Citas de treinta minutos, validación de cruces por médico y paciente dentro de `BEGIN IMMEDIATE`; el horario mostrado no sustituye esa validación. La atención se cierra junto con el cobro en una transacción. La tarifa queda capturada en el primer borrador o cierre directo. No hay abonos. Un índice impide dos pagos vigentes del mismo cobro. Solo administración puede autorizar una anulación; el historial no se borra.
-
-Recepción y administración no acceden a las notas clínicas. El médico solo consulta pacientes asignados. Las notas cerradas solo admiten adendas. No hay borrado físico desde la GUI; se retiran horarios o desactivan cuentas y médicos conservando trazabilidad. Los reportes usan fecha de cita, fecha UTC de cierre o fecha UTC de pago según su propósito.
-
-Se excluyen telemedicina, aseguradoras, laboratorio, portal de pacientes, inventario, factura electrónica y pagos en línea. Es un proyecto académico con datos ficticios: antes de uso clínico real se necesita revisión normativa, seguridad, retención, cifrado de volúmenes, monitorización y carga representativa.
-
-## 9. Entrega académica
-`docs/Salud_Integral_React_Node_Evidencia_1.pdf` y `.docx` incluyen tres diagramas UML, mapa de navegación, capturas, matriz de trazabilidad y referencias. Complete portada y revise el formato exigido por la plataforma. Las figuras tienen editables DOT y versiones SVG/PNG; no se necesitan para arrancar la aplicación.
-
-**Verificación pendiente de infraestructura:** Docker y HTTPS público deben comprobarse en el servidor de destino. La aplicación compilada sí se verifica localmente con Node y Chromium.
+Es un proyecto académico con datos ficticios. Antes de uso clínico real se requiere revisión normativa, seguridad, retención, cifrado, monitorización y pruebas operativas representativas.

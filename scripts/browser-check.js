@@ -1,24 +1,16 @@
 import { chromium } from "playwright";
-import {
-  mkdtempSync,
-  rmSync,
-  mkdirSync,
-  writeFileSync,
-  copyFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
-import { backup } from "node:sqlite";
 import assert from "node:assert/strict";
 import { createApp } from "../server/app.js";
-import { openDatabase } from "../server/db.js";
 import { seed, client } from "../tests/fixtures.js";
-const dir = mkdtempSync(join(tmpdir(), "clinic-browser-")),
+const dir = resolve(".browser-check-" + randomBytes(8).toString("hex")),
   out = resolve("docs/screens");
+mkdirSync(dir, { recursive: true });
 mkdirSync(out, { recursive: true });
 const password = randomBytes(24).toString("hex");
-const { app, db } = createApp({ database: join(dir, "demo.db") });
+const { app, db } = createApp({ database: "file::memory:" });
 const { day } = await seed(db, password);
 const server = app.listen(0, "127.0.0.1");
 await new Promise((r) => server.once("listening", r));
@@ -207,7 +199,8 @@ try {
   await shot("12-reportes");
   await page.getByRole("link", { name: "Auditoría", exact: true }).click();
   await page
-    .locator("thead th").filter({hasText: /fecha utc/i})
+    .locator("thead th")
+    .filter({ hasText: /fecha utc/i })
     .waitFor();
   await shot("13-auditoria");
   checks.push("Administración, reportes y auditoría sin notas");
@@ -253,18 +246,13 @@ try {
       }
     }),
   );
-  await backup(db.raw, join(dir, "backup.db"));
-  copyFileSync(join(dir, "backup.db"), join(dir, "restored.db"));
-  const restored = openDatabase(join(dir, "restored.db"));
-  assert.equal(restored.get("PRAGMA integrity_check").integrity_check, "ok");
-  const counts = restored.get(
+  const counts = await db.get(
     "SELECT (SELECT count(*) FROM appointments) appointments,(SELECT count(*) FROM encounters) encounters,(SELECT count(*) FROM charges) charges,(SELECT count(*) FROM payments) payments",
   );
   assert.deepEqual(
     { ...counts },
     { appointments: 1, encounters: 1, charges: 1, payments: 1 },
   );
-  restored.close();
   assert.deepEqual(errors, []);
   timings.sort((a, b) => a - b);
   const result = {
@@ -279,7 +267,7 @@ try {
       dataset:
         "3 pacientes / 1 cita, atención, cobro y pago. Prueba local; no certificación de producción.",
     },
-    restore: { integrity: "ok", counts },
+    database_validation: { counts },
     notes:
       "Aplicación compilada servida por Node. Docker y HTTPS externo no ejecutados.",
   };
@@ -287,10 +275,7 @@ try {
   console.log(JSON.stringify(result, null, 2));
 } catch (e) {
   if (page && !page.isClosed())
-    await page.screenshot({
-      path: join(tmpdir(), "salud-react-failed.png"),
-      fullPage: true,
-    });
+    await page.screenshot({ path: join(out, "fallo.png"), fullPage: true });
   console.error("Errores JS:", errors);
   throw e;
 } finally {
