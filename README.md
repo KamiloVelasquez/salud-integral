@@ -35,6 +35,8 @@ npm run dev
 
 Abra http://127.0.0.1:5173. Vite reenvía `/api` a Node en el puerto 3000.
 
+Para depurar localmente contra la base de **producción** (todas las escrituras locales afectarán esa base), use `vercel env pull .env.development.local --environment=production` y luego `npm run dev:production`. Vercel no permite descargar valores sensibles; reemplace los marcadores `[SENSITIVE]` de `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` en ese archivo local con los valores obtenidos directamente de Turso. No comparta esos valores. Para el trabajo habitual, use `npm run dev` con la base SQLite local.
+
 ## Despliegue en Vercel
 
 1. Cree una base de datos Turso y genere un token de autenticación para ella.
@@ -47,7 +49,7 @@ Abra http://127.0.0.1:5173. Vite reenvía `/api` a Node en el puerto 3000.
    - `PUBLIC_BASE_URL` — origen público de la app, por ejemplo `https://tu-dominio.com`.
 4. Vuelva a desplegar después de añadir o cambiar variables.
 
-`api/[...path].js` entrega todas las rutas `/api/*` a una instancia Express compartida durante la vida de la función. La instancia del cliente libSQL se conserva entre invocaciones cálidas; no se crea una conexión nueva por petición. Vercel sirve el frontend estático y `vercel.json` enruta las rutas de cliente a `index.html`. En producción la aplicación rechaza explícitamente URLs `file:` o credenciales Turso ausentes.
+`api/[...path].js` entrega todas las rutas `/api/*` a una instancia Express compartida durante la vida de la función. La instancia del cliente libSQL se conserva entre invocaciones cálidas; no se crea una conexión nueva por petición. Vercel sirve el frontend estático y `vercel.json` enruta las rutas de cliente a `index.html`, excluyendo `/api/*` para que las solicitudes lleguen a la función. En producción la aplicación rechaza explícitamente URLs `file:` o credenciales Turso ausentes.
 
 El enlace **¿Olvidó su contraseña?** envía un token de un solo uso, válido por 30 minutos, mediante Resend. Para activar esta opción se requieren las tres variables de correo anteriores y un remitente verificado. Administración puede guardar el correo de cada cuenta y restablecer las contraseñas de otros usuarios desde **Administración**. Ambas formas cierran las sesiones activas de la cuenta. Las solicitudes públicas responden de forma genérica para no revelar si un correo pertenece a una cuenta.
 
