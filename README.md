@@ -61,6 +61,8 @@ La aplicación no se ha desplegado ni probado contra una base Turso o proyecto V
 
 `npm run init -- --demo` inicializa la base indicada por las variables de entorno. Solicita un correo para recuperación del administrador. La inicialización debe ejecutarse una vez por base nueva; no crea usuarios en cada arranque. Las cuentas demo no tienen correo hasta que administración lo configure.
 
+Si pierde el acceso al administrador `admin`, puede restablecerlo desde una terminal interactiva. Confirme primero que `.env.development.local` apunta a la base Turso de producción y ejecute `node --env-file=.env.development.local scripts/reset-admin-password.js`. El comando pide confirmación explícita, solicita la contraseña dos veces sin mostrarla y revoca las sesiones existentes. No comparta ni registre la nueva contraseña.
+
 La antigua base SQLite **no se transfiere automáticamente**. Para una base existente pequeña, primero configure `.env` con el destino Turso y luego use:
 
 ```sh
